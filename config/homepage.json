@@ -14,10 +14,6 @@
   "site": {
     "title": "Akshat Mistry",
     "logo": "Mistry Akshat Ankur",
-    "cms": {
-      "label": "Edit this site",
-      "link": "https://app.pagescms.org/Akshat-Ankur-Mistry/Akshat-Ankur-Mistry.github.io/main"
-    },
     "nav": [
       {
         "label": "Explore His Content",

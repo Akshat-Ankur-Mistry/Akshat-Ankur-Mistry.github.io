@@ -42,12 +42,6 @@ content:
           - name: logo
             label: Logo (full name - the short form is made from first letters)
             type: string
-          - name: cms
-            label: Edit button on the last page (empty link = hidden)
-            type: object
-            fields:
-              - { name: label, label: Label, type: string }
-              - { name: link, label: Link to your Pages CMS, type: string, required: false }
           - name: nav
             label: Top-bar buttons
             type: object

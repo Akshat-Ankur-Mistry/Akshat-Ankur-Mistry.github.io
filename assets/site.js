@@ -732,12 +732,6 @@
         if (site.title && document.getElementById('hero-stage')) document.title = site.title;
         if (site.logo && window.Wordmark) window.Wordmark.set(site.logo);
         renderNav(site.nav);
-        var cmsLink = document.getElementById('cms-link');
-        if (cmsLink) {
-            var cms = site.cms || {};
-            cmsLink.hidden = !cms.link;
-            if (cms.link) { cmsLink.href = cms.link; cmsLink.textContent = cms.label || 'Edit this site'; }
-        }
 
         // screen 1
         setRich(document.getElementById('profile-headline'), s1.primary, true);

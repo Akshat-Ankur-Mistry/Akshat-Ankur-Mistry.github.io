@@ -2773,26 +2773,3 @@ and the contacts (the contacts themselves stay where they were) ---------- */
     }
 }
 
-/* the small "Edit this site" link at the very end of the welcome page (opens Pages CMS) */
-.cms-link {
-    position: absolute;
-    left: 50%;
-    bottom: clamp(0.9rem, 3vh, 1.75rem);
-    transform: translateX(-50%);
-    padding: 0.45rem 1rem;
-    border: 1px solid rgba(13, 13, 13, 0.25);
-    border-radius: 999px;
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: #3a3935;
-    text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-.cms-link[hidden] { display: none; }
-.cms-link:hover,
-.cms-link:focus-visible {
-    background: #0d0d0d;
-    border-color: #0d0d0d;
-    color: #fff;
-}
