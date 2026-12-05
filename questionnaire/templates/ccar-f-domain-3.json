@@ -1,0 +1,806 @@
+{
+ "exam": {
+  "id": "ccar-f-domain-3",
+  "title": "CCAR\nFoundations\nDomain 3",
+  "about": "CCAR-F Domain 3 practice set: 60 questions.",
+  "blurb": "By Anthropic",
+  "llmTagTooltip": "An LLM helped with this question: it identified the correct option, or wrote the whole question"
+ },
+ "questions": [
+  {
+   "question": "A senior engineer's Claude sessions consistently follow the team's coding standards. A new hire and the CI runner ignore those standards, even though the instruction file is valid. Investigation shows the standards are stored in `~/.claude/CLAUDE.md`. What is the most effective correction?",
+   "options": [
+    "Move the shared standards to a committed root `CLAUDE.md` or `.claude/CLAUDE.md`.",
+    "Copy the user-level file into every developer's home directory during onboarding.",
+    "Add the standards to `.claude/settings.local.json` so each clone loads them.",
+    "Require every developer and CI job to run `/memory` before starting work."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "User-scope instructions are local to one account and do not travel with a clone. Shared repository standards belong in a committed project-level memory file."
+  },
+  {
+   "question": "A root `CLAUDE.md` has grown to 900 lines. It mixes universal repository rules with API-only conventions and test-only guidance. Claude increasingly overlooks important instructions. Which TWO changes best improve relevance without losing shared standards?",
+   "options": [
+    "Keep only concise, repository-wide facts and commands in the root `CLAUDE.md`.",
+    "Move the entire file to `~/.claude/CLAUDE.md` so project context stays small.",
+    "Move API and test guidance into focused `.claude/rules/` files with appropriate `paths` patterns.",
+    "Copy the complete file into every source directory so the nearest version has priority."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Universal guidance should remain concise and shared. Conditional, topic-specific guidance belongs in path-scoped rules so it enters context only when relevant."
+  },
+  {
+   "question": "Three packages maintain separate `CLAUDE.md` files but must use one centrally maintained secure-coding standard. The team wants explicit reuse without copying the standard into every package. Which approach best fits this requirement?",
+   "options": [
+    "Place the standard in managed `settings.json` under `permissions`.",
+    "Store the standard in one Markdown file and reference it with an `@` import from each package's `CLAUDE.md`.",
+    "Add the standard's directory to `permissions.additionalDirectories`.",
+    "Put the standard in one maintainer's `~/.claude/CLAUDE.md`."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "An `@` import composes shared instruction content explicitly while preserving package-level organization. Permission settings and additional directories do not import behavioral guidance."
+  },
+  {
+   "question": "A developer believes a nested memory file should affect the current task, but Claude behaves as if it is absent. Which TWO checks provide the strongest diagnosis?",
+   "options": [
+    "Use `/memory` to inspect known memory locations and open the relevant files.",
+    "Use `/context` to confirm which memory files are currently loaded in the active session.",
+    "Use `/permissions` to grant the nested file permission to override its parent.",
+    "Use `/reload-plugins` because memory files are loaded by the plugin subsystem."
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "`/memory` exposes memory locations and editing controls; `/context` confirms what actually entered the current context. Permissions and plugin reloads do not resolve memory discovery."
+  },
+  {
+   "question": "A user's `~/.claude/CLAUDE.md` requires tabs, while the repository's committed `CLAUDE.md` requires spaces. What should the architect expect, and what is the best remedy?",
+   "options": [
+    "The project file replaces the user file, so no action is needed.",
+    "The user file always wins because personal scope has higher priority.",
+    "Both instructions enter context; remove the contradiction and keep repository-specific formatting in the project file.",
+    "Claude Code converts both rules into a deterministic permission policy."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Memory files are cumulative rather than scalar overrides. Contradictory instructions remain visible to the model and reduce consistency, so the conflict should be removed."
+  },
+  {
+   "question": "Which TWO placement decisions correctly separate personal preferences from team guidance?",
+   "options": [
+    "Put a developer's preferred response style in `~/.claude/CLAUDE.md`.",
+    "Put shared API naming rules in `~/.claude/CLAUDE.md`.",
+    "Commit a developer's local database port in the root `CLAUDE.md`.",
+    "Commit repository build and test commands in the project `CLAUDE.md`."
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": "Personal, cross-project preferences belong at user scope. Team-wide repository facts must be committed at project scope. Machine-specific values should remain local."
+  },
+  {
+   "question": "A repository still uses the legacy custom-command layout. The team wants `/review-pr` to become available to every developer after checkout, with no personal setup. Where should the command be defined?",
+   "options": [
+    "`.claude/commands/review-pr.md` in the repository",
+    "`~/.claude/commands/review-pr.md` for each developer",
+    "`.claude/skills/review-pr.md` in the repository",
+    "A `commands` array inside `.claude/settings.json`"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Project commands under `.claude/commands/` are version-controlled and shared. The user directory is personal, and a skill requires its own directory containing `SKILL.md`."
+  },
+  {
+   "question": "A new `/release-notes` workflow needs a Markdown template, examples, and a validation script. Which implementation is most maintainable?",
+   "options": [
+    "Place all instructions and script text in one legacy command file.",
+    "Create `.claude/skills/release-notes/SKILL.md` with supporting template, example, and script files.",
+    "Append the full release procedure to the root `CLAUDE.md`.",
+    "Create a subagent and hard-code the release task into its system prompt."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "A skill packages reusable instructions with scripts, templates, and reference files while loading the full workflow only when invoked."
+  },
+  {
+   "question": "A repository-audit skill reads hundreds of files and produces extensive intermediate output. Developers need only its final risk summary, and the main session must remain available for implementation. Which configuration best addresses this?",
+   "options": [
+    "Set `context: fork` in the skill and give the fork a complete audit task.",
+    "Set `user-invocable: false` so no user can run the skill directly.",
+    "Move the audit body into the root `CLAUDE.md` so it is always present.",
+    "Set `allowed-tools: Read` because tool approval alone creates a new context."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "`context: fork` runs task-oriented skill content in an isolated subagent context and returns the result without filling the main conversation with exploration."
+  },
+  {
+   "question": "A deployment skill accepts either `staging` or `production`. It must appear in slash-command autocomplete but must never be selected automatically by Claude. Which TWO frontmatter entries are most directly relevant?",
+   "options": [
+    "`disable-model-invocation: true`",
+    "`user-invocable: false`",
+    "`argument-hint: [staging|production]`",
+    "`context: main`"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Disabling model invocation makes the skill manual-only, while `argument-hint` communicates the required input in autocomplete. Hiding user invocation would defeat the requirement."
+  },
+  {
+   "question": "A team sets `allowed-tools: Bash(kubectl get *)` on a diagnostic skill and assumes this removes every other tool during execution. Which assessment is correct?",
+   "options": [
+    "The assumption is correct; `allowed-tools` is a permanent allowlist for the skill.",
+    "The assumption is correct only when the skill uses `context: fork`.",
+    "`allowed-tools` pre-approves matching calls for the invoking turn; use `disallowed-tools` or permission deny rules to remove or block other tools.",
+    "Project skills ignore `allowed-tools`; only managed skills support it."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Current Claude Code treats `allowed-tools` as a temporary approval grant, not as the complete tool pool. Restrictions require explicit disallow or deny controls."
+  },
+  {
+   "question": "The repository contains a shared `format-report` skill. One developer wants a personal compact variant with a private template, without changing or shadowing the team workflow. What should the developer do?",
+   "options": [
+    "Edit the project skill and add a machine-name condition.",
+    "Create `~/.claude/skills/format-report-compact/SKILL.md` with a distinct skill name.",
+    "Create `.claude/settings.local.json` and redefine the skill body there.",
+    "Copy the skill to `~/.claude/skills/format-report/` using the same name."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "A distinct user-scoped skill provides personal behavior across projects without overriding the shared project skill or affecting teammates."
+  },
+  {
+   "question": "React test files are co-located with components throughout a monorepo. Every `*.test.tsx` file must follow the same fixture and assertion conventions. Which configuration best applies those conventions automatically?",
+   "options": [
+    "A root `CLAUDE.md` section titled Testing",
+    "A `.claude/rules/react-tests.md` file with `paths: [\"**/*.test.tsx\"]`",
+    "A `CLAUDE.md` copied into every component directory",
+    "A manually invoked `react-tests` skill"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "A path-scoped rule follows the file pattern across directory boundaries and loads only when matching tests are in play."
+  },
+  {
+   "question": "Terraform files exist under `infrastructure/`, `services/*/deploy/`, and `examples/`. The same security guidance must apply to every `.tf` file, regardless of location. What is the most maintainable solution?",
+   "options": [
+    "Add a directory-level `CLAUDE.md` only under `infrastructure/`.",
+    "Create a path-specific rule using a glob such as `**/*.tf`.",
+    "Load the guidance from the user's global `CLAUDE.md`.",
+    "Create one slash command per Terraform directory."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "File-type conventions distributed across unrelated directories are the strongest use case for path-specific rules with glob patterns."
+  },
+  {
+   "question": "All files under `packages/payments/` share domain terminology, build commands, and architecture constraints. No other package should receive that context. Which approach is simplest and clearest?",
+   "options": [
+    "Place a `CLAUDE.md` in `packages/payments/`.",
+    "Add every payments path as a separate entry in the root settings file.",
+    "Put the guidance in the user-level `CLAUDE.md` and mention the package name.",
+    "Create a manual skill and require every payments task to invoke it."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A directory-level `CLAUDE.md` naturally scopes standing context to one contiguous subtree. Path rules are more valuable when matching files are dispersed or type-based."
+  },
+  {
+   "question": "One rule matching `**/*.ts` requires semicolons. A second rule matching `**/*.test.ts` forbids semicolons. Claude becomes inconsistent while editing a TypeScript test. What is the most likely cause and best remedy?",
+   "options": [
+    "Only the more specific rule loads, so the behavior must come from model randomness.",
+    "Both matching rules load; remove the contradiction by narrowing, consolidating, or aligning the rules.",
+    "The alphabetically later rule overrides the earlier file; rename it to load first.",
+    "Path rules cannot match files that also match a broader extension pattern."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Conditional rules are cumulative when their patterns match. Specificity does not provide a CSS-like override system, so conflicting guidance must be resolved explicitly."
+  },
+  {
+   "question": "Which TWO conditions favor a path-specific rule over a subdirectory `CLAUDE.md`?",
+   "options": [
+    "The convention applies to one file type spread across many directories.",
+    "The guidance applies to every file in one self-contained package subtree.",
+    "The guidance should stay out of context until a matching file is read or edited.",
+    "The workflow should run only when a developer types a slash command."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Path rules excel at pattern-based distribution and conditional context loading. A subtree-wide standing rule favors a nested `CLAUDE.md`; explicit workflows favor skills."
+  },
+  {
+   "question": "A team will replace an authentication library across 58 files. Two migration strategies have different compatibility and rollout implications, and the affected dependency graph is not yet understood. What should Claude do first?",
+   "options": [
+    "Enter plan mode, map dependencies and alternatives, then present an implementation approach.",
+    "Begin direct edits in the most central module and let failures reveal dependencies.",
+    "Use bypass permissions so the migration can complete before the context fills.",
+    "Create a root rule that selects the migration strategy automatically."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The task combines broad scope, architectural choice, and costly rework risk. Plan mode creates an explicit investigation and design checkpoint before source changes."
+  },
+  {
+   "question": "A reproducible stack trace points to a missing null check in one function. A focused test already covers the function and clearly expresses the expected behavior. Which approach is most proportionate?",
+   "options": [
+    "Run a repository-wide Explore pass before choosing an approach.",
+    "Enter plan mode and request an architecture proposal.",
+    "Implement the narrow fix directly and run the focused test plus relevant regression checks.",
+    "Create a custom subagent so the fix occurs in an isolated context."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The location, intended behavior, and verification are already clear. A direct, minimal edit has lower overhead than a separate planning phase."
+  },
+  {
+   "question": "Before designing an authorization refactor in an unfamiliar monorepo, Claude must trace entry points, wrappers, and policy checks across many packages. The main conversation will later hold the design and implementation decisions. What workflow best preserves useful context?",
+   "options": [
+    "Read every candidate file in the main conversation, then run `/compact` before planning.",
+    "Delegate the broad discovery to an Explore subagent, use its summary to plan in the main conversation, then execute the approved approach.",
+    "Skip exploration and ask a general-purpose subagent to implement the entire refactor.",
+    "Put the repository tree into `CLAUDE.md` so every session starts with the map."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Explore isolates high-volume discovery while returning a concise map. Plan mode then protects the design decision, leaving the main context focused on implementation."
+  },
+  {
+   "question": "Which TWO tasks most strongly justify plan mode?",
+   "options": [
+    "Replacing a core SDK across 45 files while choosing a backward-compatibility strategy",
+    "Correcting a misspelled label in one component",
+    "Choosing among queueing architectures and data-migration paths for three services",
+    "Adding a known validation guard beside an existing focused test"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Plan mode earns its overhead when scope, architecture, or competing approaches make a wrong first move expensive. Clear local edits are better handled directly."
+  },
+  {
+   "question": "Which statement most accurately describes current plan-mode boundaries?",
+   "options": [
+    "It is an OS sandbox in which no process may write anywhere on disk.",
+    "It supports reading, searching, and exploratory commands under the active permission flow while source edits remain blocked until approval, except when bypass permissions are available.",
+    "It disables every shell command and every subagent until a plan is approved.",
+    "It is identical to Manual mode but forces a longer final response."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Plan mode separates investigation from source editing; it is not a complete filesystem sandbox. After approval, the session switches to the selected execution mode."
+  },
+  {
+   "question": "Claude repeatedly interprets 'display timestamps in a friendly format' differently across files. What is the highest-leverage prompt improvement?",
+   "options": [
+    "Ask Claude to be more consistent and professional.",
+    "Provide two or three representative input/output pairs, including a boundary or invalid case.",
+    "Increase the model's effort level and keep the original prompt.",
+    "Move the vague sentence into managed settings."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Concrete examples demonstrate the transformation and edge behavior directly, removing ambiguity that adjectives such as friendly or consistent leave unresolved."
+  },
+  {
+   "question": "A legacy parser must satisfy ten known behaviors, including empty input, Unicode, and a latency threshold. Which workflow gives Claude the clearest progressive feedback?",
+   "options": [
+    "Implement first, then ask Claude to review its own code for robustness.",
+    "Write the behavior and performance tests first, confirm meaningful failures, implement, and iterate on the exact failing cases.",
+    "Describe all behaviors in prose and run the tests only after the final refactor.",
+    "Ask Claude to maximize coverage without showing the current tests."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Tests turn requirements into objective feedback. Confirming the expected failure guards against tests that already pass or fail for an unrelated reason."
+  },
+  {
+   "question": "A developer asks Claude to build distributed rate limiting but has not specified identity scope, algorithm, persistence, failure policy, or latency targets. What should happen before implementation?",
+   "options": [
+    "Claude should choose industry defaults and document them afterward.",
+    "Claude should use the interview pattern to ask only the questions whose answers materially change the design.",
+    "Claude should begin with a fixed-window implementation because it is simplest.",
+    "Claude should create path-specific rules for each possible design."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The interview pattern surfaces consequential unknowns before they harden into code. The resulting decisions can then feed exploration and plan approval."
+  },
+  {
+   "question": "A cache refactor has two interacting defects: key construction and invalidation disagree about tenant scope. The same change also introduced an unrelated documentation typo. How should feedback be organized?",
+   "options": [
+    "Describe the two cache defects together because their fixes interact, and handle the independent typo separately.",
+    "Submit all three issues one at a time without explaining their relationship.",
+    "Batch all three as one root-cause problem so Claude changes them atomically.",
+    "Ignore the invalidation issue until key construction is merged."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Interacting issues need shared context so one fix does not undermine another. Independent work can be isolated and verified separately."
+  },
+  {
+   "question": "A migration script still fails on null source values after Claude's first fix. Which feedback is most actionable?",
+   "options": [
+    "Make the migration more defensive around unusual data.",
+    "The code is still not production quality; reconsider the approach.",
+    "For input `{source: null}`, test `migrates_null_source` returns an empty object but must preserve `source: null`; run the named test and fix that case without changing non-null behavior.",
+    "Use a stronger model and repeat the same instruction."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The best feedback names the failing input, observed result, expected result, scope boundary, and verification command instead of relying on subjective adjectives."
+  },
+  {
+   "question": "Claude has taken three failed approaches to the same concurrency bug. The conversation now contains contradictory hypotheses and abandoned patches. What is the best next step?",
+   "options": [
+    "Continue correcting the latest approach so no context is lost.",
+    "Run `/compact` with no instructions and repeat the original prompt.",
+    "Start a fresh session with the verified evidence, failed hypotheses to avoid, exact acceptance criteria, and reproduction command.",
+    "Add all failed approaches to `CLAUDE.md` for future sessions."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "After repeated corrections, stale approaches become harmful context. A clean session with a better evidence-based prompt is usually more reliable than accumulating another repair attempt."
+  },
+  {
+   "question": "A CI step must run without a terminal, return machine-parseable findings, and validate the findings against a supplied JSON Schema. Which command shape provides the required controls?",
+   "options": [
+    "`claude \"review the diff\" --output-format json`",
+    "`claude -p \"review the diff\" --output-format json --json-schema \"$SCHEMA\"`",
+    "`claude --resume review-session --json-schema schema.json`",
+    "`claude -p \"review the diff\" --output-format text --json-schema \"$SCHEMA\"`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`-p` selects non-interactive execution. JSON output plus `--json-schema` places validated data in `structured_output`. The flag expects schema JSON content, not merely a file path."
+  },
+  {
+   "question": "A read-only CI reviewer needs `Read`, `Grep`, and `Glob`, but no editing or shell access. Which TWO controls most directly create a fail-closed least-privilege run?",
+   "options": [
+    "Use `--tools \"Read,Grep,Glob\"` to restrict the available built-in tool set.",
+    "Use `--allowedTools \"Read,Grep,Glob\"` alone, because omitted tools are removed.",
+    "Use `--permission-mode dontAsk` so actions lacking approval are denied rather than waiting for input.",
+    "Use `--dangerously-skip-permissions` inside the shared runner."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "`--tools` restricts built-in availability, while `dontAsk` fails closed for unapproved actions. `--allowedTools` pre-approves but does not remove omitted tools."
+  },
+  {
+   "question": "The same long-running session generated a feature and is now asked to review it. Evaluations show the review repeats assumptions from implementation and misses a subtle race. Which change most directly improves review independence?",
+   "options": [
+    "Add 'be objective' to the current conversation.",
+    "Increase extended thinking in the authoring session.",
+    "Start a separate `claude -p` review without `--continue` or `--resume`, supplying the diff and review criteria explicitly.",
+    "Ask the authoring session to summarize its reasoning before reviewing."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "An independent invocation removes the generator's reasoning history. Explicit inputs preserve required evidence without importing the assumptions that produced the change."
+  },
+  {
+   "question": "A PR reviewer runs after every push and repeatedly posts issues already fixed or explicitly accepted by maintainers. Each run starts a new session. What is the most effective design change?",
+   "options": [
+    "Resume the first review session forever so it remembers every comment.",
+    "Persist or retrieve prior structured findings, inject them into each run, and request only new or still-unaddressed issues.",
+    "Disable all nit-level findings after the first pipeline run.",
+    "Increase the prompt's confidence threshold without supplying prior comments."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Fresh CI sessions do not inherit earlier findings. Supplying structured prior state enables delta review and prevents duplicate comments while retaining still-open issues."
+  },
+  {
+   "question": "A nightly job generates many tests that duplicate existing coverage and ignore the repository's fixture conventions. Which TWO changes best improve test value?",
+   "options": [
+    "Provide the nearest existing test files and ask for only uncovered behaviors and branches.",
+    "Document testing standards, valuable test criteria, and available fixtures in the project `CLAUDE.md`.",
+    "Remove all current tests from context so Claude is not biased by their structure.",
+    "Ask for a fixed number of tests per production function."
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "Existing tests reveal covered behavior and local style; project guidance supplies durable fixture and quality conventions. A test count is not a measure of distinct coverage."
+  },
+  {
+   "question": "A fresh CI checkout contains project `permissions.allow` entries for review commands, but the non-interactive run never displays a workspace-trust dialog and those grants do not apply. What is the most reliable correction?",
+   "options": [
+    "Commit `.claude/settings.local.json` so trust is implicit.",
+    "Pass the required narrow approvals through platform-owned CI settings or CLI flags, while retaining project and managed deny rules.",
+    "Switch to `bypassPermissions` so project trust is unnecessary.",
+    "Run `/permissions` as the first line of the non-interactive prompt."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Project capability grants are gated by workspace trust, and `-p` cannot show that dialog. CI-owned settings or flags provide explicit job capability; restrictive rules continue to apply."
+  },
+  {
+   "question": "A review job exits successfully and returns valid JSON with no findings. Later investigation shows Claude never received the diff and lacked tools to obtain it. How should the pipeline prevent this false green result?",
+   "options": [
+    "Require a schema status such as `pass`, `fail`, or `inconclusive`, require reviewed-file evidence, and fail the job on missing evidence or `inconclusive`.",
+    "Treat exit code zero as authoritative because permissions worked as configured.",
+    "Grant unrestricted Bash access so Claude can always recover missing input.",
+    "Retry the same job until at least one finding appears."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Process success proves only that the run completed. A CI gate must validate task-level evidence and represent insufficient context explicitly instead of confusing silence with a clean review."
+  },
+  {
+   "question": "A team splits a 900-line root `CLAUDE.md` into six files and imports all six from the root with `@` references. The file layout is cleaner, but startup context usage is almost unchanged. What best explains the result?",
+   "options": [
+    "Imported files are organizational only; their contents still enter context when the parent loads.",
+    "Claude Code caches imported files but counts their tokens twice.",
+    "Only files under `.claude/rules/` are excluded from startup context.",
+    "Imports reduce context only after the session runs `/compact`."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Imports improve maintainability but do not make eagerly imported content free. To reduce startup context, trim universal guidance or move conditional guidance into path-scoped rules or on-demand skills."
+  },
+  {
+   "question": "A developer starts Claude Code in `~/projects/payments`. Their user file `~/.claude/CLAUDE.md` contains `@rules/style.md`. Which path does Claude Code resolve?",
+   "options": [
+    "`~/projects/payments/rules/style.md`, relative to the working directory",
+    "`~/.claude/rules/style.md`, relative to the importing file",
+    "`~/rules/style.md`, relative to the home directory",
+    "Nothing; user-scope memory files cannot use relative imports"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Relative imports resolve from the file that declares them, not from the session's working directory. This keeps a memory file and its companion references portable as a unit."
+  },
+  {
+   "question": "A maintainer documents import syntax inside `CLAUDE.md` and also creates a chain of imported instruction files. Which TWO statements describe current import behavior?",
+   "options": [
+    "An `@path` inside inline code or a fenced code block remains literal and is not imported.",
+    "Nested imports may recurse without a depth limit when every path is unique.",
+    "Nested imports are limited to four hops.",
+    "Relative imports always resolve from the repository root."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Code formatting escapes import parsing, and recursive imports have a four-hop maximum. Relative paths resolve from the importing file."
+  },
+  {
+   "question": "A session starts at the repository root. `packages/billing/CLAUDE.md` contains financial-data guidance. Claude reads `packages/billing/invoice.ts`, later runs `/compact`, and then continues discussing billing without reading another billing file. When is the nested guidance present?",
+   "options": [
+    "It loads at session startup and is automatically re-injected after compaction.",
+    "It first loads when the billing file is read; after compaction it reloads only when Claude reads a file in that subtree again.",
+    "It loads only if the session changes its working directory to `packages/billing`.",
+    "It is discarded permanently by compaction and cannot reload in the same session."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Nested memory is discovered lazily. Project-root memory is re-injected after compaction, while nested memory returns when a later file access triggers that subtree again."
+  },
+  {
+   "question": "A file at `.claude/rules/team-conventions.md` has no YAML frontmatter and no `paths` field. When does its guidance apply?",
+   "options": [
+    "It is ignored as malformed.",
+    "It loads only when the user invokes `/team-conventions`.",
+    "It loads unconditionally with project instructions.",
+    "It loads after the first file edit, regardless of path."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "A project rule without `paths` is unconditional. Conditional loading requires valid `paths` frontmatter with one or more matching globs."
+  },
+  {
+   "question": "A team copies a rule format from another editor using `globs` and `alwaysApply: false`. The guidance enters unrelated work instead of loading only for the intended files. Which correction is most appropriate?",
+   "options": [
+    "Replace those fields with a `paths` list in YAML frontmatter.",
+    "Rename the file from `.md` to `.rule`.",
+    "Move the file into `.claude/commands/` so glob matching is enabled.",
+    "Add `context: fork` to make the rule conditional."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Claude Code path-scoped rules use `paths`, not editor-specific `globs` or `alwaysApply` fields. A rule without a recognized `paths` field behaves as unconditional guidance."
+  },
+  {
+   "question": "A `/new-component` skill declares `argument-hint: [component-name]`. A developer invokes it without an argument, and Claude still attempts the workflow. What should the skill author conclude?",
+   "options": [
+    "`argument-hint` is an autocomplete hint, not required-input validation or a guaranteed question.",
+    "`argument-hint` works only for plugin skills, not project skills.",
+    "The missing argument is automatically read from the active filename.",
+    "Adding `context: fork` will make the hint mandatory."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The field communicates expected arguments in autocomplete. If input is mandatory, the skill instructions or a validating script must detect absence and stop or ask explicitly."
+  },
+  {
+   "question": "A production-deploy skill must be visible as `/deploy` but executable only when a person invokes it. A legacy-system reference skill should load automatically when relevant but should not appear as a user command. Which TWO configurations satisfy these requirements?",
+   "options": [
+    "Set `disable-model-invocation: true` on the deploy skill.",
+    "Set `user-invocable: false` on the deploy skill.",
+    "Set `user-invocable: false` on the reference skill.",
+    "Set `disable-model-invocation: true` on the reference skill."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Disabling model invocation creates a human-only skill. Setting `user-invocable: false` creates model-only background knowledge hidden from the slash menu."
+  },
+  {
+   "question": "A project provides `/commit`, but one developer installs a personal skill with the same name under `~/.claude/skills/commit/`. In that repository, which definition is selected?",
+   "options": [
+    "The project skill, because repository configuration always outranks user configuration",
+    "The personal skill, because personal skills outrank project skills when names collide",
+    "Both skills, concatenated in project-then-personal order",
+    "Neither skill; Claude Code requires the user to disambiguate every invocation"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Skill precedence is enterprise, personal, project, then plugin. This differs from ordinary settings scalar precedence, where project settings outrank user settings."
+  },
+  {
+   "question": "A repository contains both `.claude/commands/audit.md` and `.claude/skills/audit/SKILL.md`. Both define `/audit`. What should the team expect in current Claude Code?",
+   "options": [
+    "The legacy command always wins to preserve backward compatibility.",
+    "The skill takes precedence; command files still work and support skill frontmatter, but skills are preferred for supporting files and newer capabilities.",
+    "Both expand and their instructions are stacked.",
+    "The collision disables `/audit` until one definition is deleted."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Custom commands are handled through the unified skill framework. Existing command files remain valid, but a same-named skill wins."
+  },
+  {
+   "question": "A skill uses `context: fork` and `agent: Explore`. The main conversation already contains two hours of architecture discussion. What context drives the forked execution?",
+   "options": [
+    "The fork inherits the full conversation, plus the skill body as a final reminder.",
+    "A new isolated context uses the Explore agent's system prompt and tools, with the rendered skill body as its task; it does not inherit the conversation history.",
+    "The skill body replaces the Explore system prompt and receives every main-session tool.",
+    "The skill remains inline because only custom agents support forked execution."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "For a forked skill, the selected agent supplies the execution environment and the skill supplies the task. This is distinct from `/subtask` conversation forks, which inherit full history."
+  },
+  {
+   "question": "A custom `payments-reviewer` subagent lists `pci-guidance` under its `skills` field. Which TWO statements are correct?",
+   "options": [
+    "The full `pci-guidance` skill content is injected into the subagent at startup.",
+    "The listed skill becomes the runtime task and replaces the subagent's system prompt.",
+    "The `skills` field controls preloading, not the complete set of skills the subagent may access.",
+    "Only the skill description is loaded until the subagent invokes it explicitly."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Preloaded skills supply full reference content alongside the agent's own prompt and delegated task. Access to other skills is governed separately by the available `Skill` tool."
+  },
+  {
+   "question": "A `PreToolUse` policy script detects a destructive Bash command, writes a reason to stderr, and exits with code 1. The command still runs. What is the root cause?",
+   "options": [
+    "Only exit code 2 blocks most hook events; exit code 1 is a non-blocking hook error.",
+    "Bash hooks cannot block commands; only MCP hooks can.",
+    "The script must write the reason to stdout instead of stderr.",
+    "A hook may block only when the session uses `dontAsk`."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "For `PreToolUse`, exit 2 blocks and feeds stderr to Claude. Other non-zero exits normally report an error but allow execution to continue."
+  },
+  {
+   "question": "Several `PreToolUse` hooks evaluate one command. One returns `allow`, another returns `ask`, and a matching settings deny rule also exists. Which TWO statements are correct?",
+   "options": [
+    "Among hook decisions, the effective precedence is `deny` over `defer` over `ask` over `allow`.",
+    "The hook's `allow` bypasses matching settings rules because it ran first.",
+    "Matching deny and ask permission rules are still evaluated regardless of a hook's decision.",
+    "The last hook to finish determines the result."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Hook results have defined restrictive precedence, not timing precedence. Permission deny and ask rules remain an independent boundary and cannot be bypassed by hook approval."
+  },
+  {
+   "question": "A `PostToolUse` hook detects that a file just written violates a naming policy and exits 2, expecting Claude Code to undo the write. What actually happens?",
+   "options": [
+    "The write is rolled back before Claude sees the result.",
+    "The file remains changed; the hook can provide feedback, but prevention requires `PreToolUse`.",
+    "The next tool call is blocked until the user approves the file.",
+    "Claude Code deletes the file automatically and retries with a new name."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`PostToolUse` runs after success, so its feedback cannot reverse filesystem, command, or network effects. A precondition belongs before execution."
+  },
+  {
+   "question": "A team writes 'always run the security scanner before committing' in `CLAUDE.md`. Claude follows it most of the time but occasionally skips it. The scanner is a mandatory compliance gate. What is the best correction?",
+   "options": [
+    "Repeat the sentence in uppercase in every nested `CLAUDE.md`.",
+    "Use a deterministic hook or permission gate at the relevant lifecycle point.",
+    "Move the sentence to an unconditional `.claude/rules/` file.",
+    "Increase the model effort level for commit tasks."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Memory and rules guide model behavior; they do not guarantee an action. Mandatory sequencing or validation needs a client-enforced mechanism."
+  },
+  {
+   "question": "User settings set `permissions.defaultMode` to `acceptEdits`, while project settings set it to `plan`. The user's `CLAUDE.md` requires tabs, while the project's `CLAUDE.md` requires spaces. Which outcome is correct?",
+   "options": [
+    "Both permission modes and both indentation rules remain active simultaneously.",
+    "`plan` wins as a higher-precedence settings scalar, while both contradictory memory instructions enter context.",
+    "User scope wins in both systems because it is personal.",
+    "Project scope replaces both the user setting and the user memory file."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Settings scalars override by scope, whereas memory files concatenate. Confusing those resolution models is a common source of configuration errors."
+  },
+  {
+   "question": "An administrator and a developer each introduce one invalid setting. The administrator's managed policy also contains several valid deny rules; the developer's project settings contain valid preferences beside the bad entry. Which TWO outcomes are expected?",
+   "options": [
+    "Managed parsing strips the invalid entry and continues enforcing valid policy entries.",
+    "The complete managed policy is rejected to avoid partial enforcement.",
+    "The invalid project settings file is rejected as a whole and reported.",
+    "Project settings use the same tolerant per-entry parsing as managed policy."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Managed policy is deliberately tolerant so one typo cannot disable the security floor. User, project, and local files remain strict."
+  },
+  {
+   "question": "Mid-session, a developer adds a permission deny rule and changes the `model` key in project settings. The deny applies immediately, but the active model does not change. Why?",
+   "options": [
+    "Permission and hook settings reload live, while `model` is read at startup and should be changed with `/model` or a restart.",
+    "Project settings may restrict permissions but may never select a model.",
+    "The settings watcher reloads only array values, not scalar values.",
+    "Model changes require deleting the session transcript first."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Most settings reload while a session runs. `model` is a documented startup exception; `outputStyle` similarly needs `/clear` or restart to rebuild the prompt."
+  },
+  {
+   "question": "An unattended CI job must run only pre-approved actions and immediately refuse anything else, including protected-path writes. Which permission mode best matches the requirement?",
+   "options": [
+    "`default`, because prompts provide the strongest review",
+    "`dontAsk`, because unapproved actions are denied instead of prompting",
+    "`bypassPermissions`, because it removes every interruption",
+    "`acceptEdits`, because CI changes are temporary"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`dontAsk` is designed for locked-down automation. `bypassPermissions` removes most checks and is appropriate only inside a separate, trusted isolation boundary."
+  },
+  {
+   "question": "A sandboxed build may write only inside the repository and must not read SSH or cloud credentials. Which TWO statements are important when designing this boundary?",
+   "options": [
+    "The sandbox enforces Bash and child-process filesystem and network access at the OS level.",
+    "Default sandbox reads already block all credential files automatically.",
+    "Credential paths or variables must be denied explicitly with sandbox credential or filesystem settings.",
+    "The sandbox also confines built-in `Read`, `Edit`, and `WebFetch` tools."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "The sandbox contains subprocesses, not every Claude Code tool. Its default write boundary is narrow, but default reads remain broad, so sensitive files and variables require explicit protection."
+  },
+  {
+   "question": "A `PreToolUse` hook returns `permissionDecision: allow` for `terraform apply`, but project settings contain a matching `ask` rule. The command runs under `claude -p` with no permission-prompt handler. What is the expected result?",
+   "options": [
+    "The command runs because hook approval outranks settings rules.",
+    "The ask rule still applies; because the run cannot prompt and no hook resolves the permission request, the tool call is denied.",
+    "The command waits indefinitely for terminal input.",
+    "The ask rule is converted to an allow rule in print mode."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "A `PreToolUse` allow does not bypass settings ask or deny rules. Non-interactive permission requests can be handled programmatically, but without such a decision they fail closed."
+  },
+  {
+   "question": "Repository maintainers commit an `autoMode` classifier policy to `.claude/settings.json`, expecting every clone to use it. The policy has no effect. What is the best explanation?",
+   "options": [
+    "`autoMode` configuration is read from user, managed, or CLI `--settings` sources, not project or local settings.",
+    "Auto mode policies apply only after a project has at least one path-scoped rule.",
+    "Classifier rules must be stored in `CLAUDE.md`, not JSON.",
+    "The project must enable `bypassPermissions` before auto mode settings load."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A repository is not allowed to grant itself classifier autonomy. Team-wide policy belongs in managed settings; a developer's own default may live in user settings."
+  },
+  {
+   "question": "A CI architect adds `--bare` to improve startup consistency, but the review then ignores repository `CLAUDE.md` and custom skills. Which TWO responses correctly address the trade-off?",
+   "options": [
+    "Remove `--bare` when the job intentionally relies on repository-discovered context.",
+    "Keep `--bare` and pass required prompts, settings, agents, or plugins explicitly.",
+    "Add `/memory` to the prompt because it re-enables discovery under bare mode.",
+    "Use `--continue`; resumed sessions always restore skipped customizations."
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "Bare mode deliberately skips auto-discovery. Either opt into normal project context or keep deterministic startup and provide every required component explicitly."
+  },
+  {
+   "question": "A security review must begin with no prior conversation and leave no resumable transcript on the runner. Which invocation design best fits?",
+   "options": [
+    "Start a new `claude -p` call without `--continue` or `--resume`, and add `--no-session-persistence`.",
+    "Use `--continue` so the reviewer sees the latest repository context, then run `/clear` inside the prompt.",
+    "Reuse a fixed session ID and overwrite it for every build.",
+    "Use `--fork-session` from the authoring session so its reasoning remains available."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A new print-mode invocation provides independent conversation context. Disabling persistence prevents that one-off review from being stored for later resumption."
+  }
+ ]
+}
