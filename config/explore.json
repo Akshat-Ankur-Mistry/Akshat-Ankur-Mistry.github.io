@@ -192,7 +192,7 @@
       ]
     },
     {
-      "id": "open-questionnaires",
+      "id": "free-questionnaires",
       "title": "FREE-Questionnaires",
       "description": "Free public practice questions, aggregated in one place.",
       "groups": [
@@ -214,6 +214,19 @@
             {
               "title": "CCAR-P · Architect (Professional) · 500 FREE Practice Questions",
               "link": "illustration/ccar-p/index.html"
+            }
+          ]
+        },
+        {
+          "title": "Template Questionnaires · Loader",
+          "items": [
+            {
+              "title": "CCDV-P · Developer (Professional) · 138 FREE Practice Questions",
+              "link": "questionnaire/?file=ccdv-p"
+            },
+            {
+              "title": "AWS AIF-C01 · AI Practitioner · 453 FREE Practice Questions",
+              "link": "questionnaire/?file=aif-c01"
             }
           ]
         }

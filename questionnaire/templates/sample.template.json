@@ -1,0 +1,67 @@
+// Reference template. Copy this file, rename it (e.g. my-exam.json), edit the content,
+// then open the page with ?file=my-exam
+// Comments like these are allowed in exam files: the page strips them before reading.
+{
+  "exam": {
+    "id": "sample-template",       // required, unique per exam: names the saved progress and report files
+    "title": "Sample\nTemplate",   // heading on the front screen; \n starts a new line
+    "about": "Short description of this practice set.",
+    "blurb": "By Your Organisation", // small credit line under the title; leave out to hide it
+    "llmTagTooltip": "An LLM helped with this question: it identified the correct option, or wrote the whole question" // hover text of the AI-Assisted tag
+  },
+
+  "questions": [
+    {
+      "question": "Single choice: which option is correct?", // required. `inline code` is supported
+      // "hint": "Optional italic line under a single-choice question.",
+      "options": [                  // required: 2 to 8 options (shown as A, B, C ...)
+        "Option A",
+        "Option B (correct)",
+        "Option C",
+        "Option D"
+      ],
+      "answer": [1],                // 0-based option numbers: [0] = A, [1] = B ... one number = single choice
+      "explanation": "Explain why B is correct.\nA new line starts here." // optional
+    },
+    {
+      "question": "Multi-select: which TWO options are correct?",
+      "options": [
+        "Option A (correct)",
+        "Option B",
+        "Option C (correct)",
+        "Option D"
+      ],
+      "answer": [0, 2],             // several numbers = multi-select; the page adds "Select 2 answers." itself
+      "explanation": "Both A and C are required for the answer to count as correct."
+    },
+    {
+      "question": "Inline code works too: what does `console.log(1 + 1)` print?",
+      "options": [
+        "`2` (correct)",
+        "`11`",
+        "`undefined`",
+        "`NaN`"
+      ],
+      "answer": [0],
+      "explanation": "`1 + 1` is evaluated before it is logged."
+    },
+    {
+      "question": "AI-assisted: this question shows the AI-Assisted tag because \"llm\" is true.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": [0],
+      "llm": true                   // optional: set when an LLM wrote the question or found the correct option
+    },
+    {
+      "question": "Minimal question: only the required fields. The list view shows 'No available explanation'.",
+      "options": [
+        "First",
+        "Second",
+        "Third"
+      ],
+      "answer": [2]
+    }
+  ]
+}
