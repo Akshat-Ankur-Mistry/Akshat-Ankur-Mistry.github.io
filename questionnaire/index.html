@@ -1188,6 +1188,47 @@ function applyLayout() {
   applyQSize(); placeSizersSoon();
 }
 const placeSizersSoon = () => window.dispatchEvent(new Event("resize"));
+/* Side Panel: the first line of the question sits on the same baseline as the first line of option A.
+   Measured from real text, so it holds for any question size, window size and font. */
+let alignBusy = false, alignRaf = 0, alignMO = null;
+function alignSide() {
+  alignRaf = 0;
+  const p = $("q-prompt"), right = document.querySelector(".q-right"), t = document.querySelector("#q-options .opt-text");
+  if (!p || !right) return;
+  p.style.transition = right.style.transition = "none";   // both have transition:all; measure real positions, not mid-animation ones
+  p.style.paddingTop = ""; right.style.paddingTop = "";
+  if (!document.documentElement.classList.contains("layout-side") || matchMedia("(max-width:900px)").matches || !t || !p.offsetParent || !t.offsetParent) {
+    void p.offsetHeight; p.style.transition = right.style.transition = "";
+    return;
+  }
+  alignBusy = true;
+  const base = el => {
+    const s = document.createElement("span");
+    s.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+    el.insertBefore(s, el.firstChild);
+    const y = s.getBoundingClientRect().bottom;
+    s.remove();
+    return y;
+  };
+  const left = document.querySelector(".q-left");
+  const d = (base(t) + right.scrollTop) - (base(p) + (left ? left.scrollTop : 0));   // scroll offsets cancel out
+  if (d > 0) p.style.paddingTop = parseFloat(getComputedStyle(p).paddingTop) + d + "px";
+  else if (d < 0) right.style.paddingTop = parseFloat(getComputedStyle(right).paddingTop) - d + "px";
+  void p.offsetHeight;
+  p.style.transition = right.style.transition = "";
+  if (alignMO) alignMO.takeRecords();
+  alignBusy = false;
+}
+const alignSideSoon = () => { if (!alignRaf) alignRaf = setTimeout(alignSide, 0); };   // not rAF: it is paused in background tabs
+{
+  const ro = new ResizeObserver(alignSideSoon);
+  ro.observe($("q-prompt")); ro.observe($("q-options"));
+  alignMO = new MutationObserver(() => { if (!alignBusy) alignSideSoon(); });
+  alignMO.observe($("q-prompt"), { childList: true, subtree: true, characterData: true });
+  alignMO.observe($("q-options"), { childList: true, subtree: true, characterData: true });
+  window.addEventListener("resize", alignSideSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignSideSoon);
+}
 $("qsize").oninput = e => { S.qpos = +e.target.value; save(); applyQSize(); applyDemo(); };
 function openSettings(pane) {
   $("menu-btn").setAttribute("aria-expanded", "false");
