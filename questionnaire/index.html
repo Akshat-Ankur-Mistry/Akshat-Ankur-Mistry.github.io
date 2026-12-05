@@ -341,8 +341,9 @@ html.layout-side:not(.is-list), html.layout-side:not(.is-list) body { overflow:h
 .list-item-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 8px; }
 .list-item-meta { margin:0; font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; }
 .list-item-meta .st { letter-spacing:.02em; text-transform:none; }
-.li-flag { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:8px; background:transparent; color:var(--text-muted); opacity:.55; cursor:pointer; transition:opacity .15s, background .15s; }
-.li-flag:hover { opacity:1; background:var(--bg-raised); }
+.li-tools { display:inline-flex; align-items:center; gap:2px; }
+.li-flag, .li-copy { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:8px; background:transparent; color:var(--text-muted); opacity:.55; cursor:pointer; transition:opacity .15s, background .15s; }
+.li-flag:hover, .li-copy:hover { opacity:1; background:var(--bg-raised); }
 .li-flag[aria-pressed="true"] { opacity:1; color:var(--text); }
 .li-flag[aria-pressed="true"] svg path { fill:currentColor; }
 .list-item-prompt { font-size:1.06rem; margin-bottom:14px; }
@@ -1028,9 +1029,8 @@ $("goto-input").addEventListener("keydown", e => {
   else if (e.key === "Escape") { e.stopPropagation(); closeGoto(); }
 });
 $("goto-input").addEventListener("blur", closeGoto);
-$("copy-btn").onclick = async () => {
-  if (done()) return;
-  const q = QUESTIONS[ci()], o = {};
+async function copyQuestion(qi, b) {
+  const q = QUESTIONS[qi], o = {};
   q.o.forEach((t, i) => { o[L[i]] = t; });
   const text = JSON.stringify({ question: q.q, options: o }, null, 2);
   let ok = false;
@@ -1039,11 +1039,12 @@ $("copy-btn").onclick = async () => {
     try { ok = document.execCommand("copy"); } catch (e2) {}
     ta.remove();
   }
-  const b = $("copy-btn"), old = b.title;
+  const old = b.title;
   b.title = ok ? "Copied" : "Copy failed";
   b.style.color = ok ? "var(--correct)" : "var(--incorrect)";
   setTimeout(() => { b.title = old; b.style.color = ""; }, 1200);
-};
+}
+$("copy-btn").onclick = () => { if (!done()) copyQuestion(ci(), $("copy-btn")); };
 
 const COPY_HINT = "Use the copy button for a structured JSON copy of this question.";
 let hintTimer = null;
@@ -1073,6 +1074,7 @@ $("question-block").addEventListener("touchend", () => setTimeout(() => { if (se
 const LIST_FILTERS = [["all", "All"], ["correct", "Correct"], ["incorrect", "Incorrect"], ["flagged", "Flagged"], ["unanswered", "Unanswered"]];
 const statusOf = i => { const p = S.answers[i]; return p === undefined ? "unanswered" : (isRight(QUESTIONS[i], p) ? "correct" : "incorrect"); };
 const inFilter = (f, i) => f === "all" || (f === "flagged" ? !!S.flags[i] : statusOf(i) === f);
+const COPY_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>';
 const FLAG_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8l-1.8 3 1.8 3h-8"/></svg>';
 function setExplLabel(on) {
   const b = $("expand-btn"); if (!b) return;
@@ -1110,7 +1112,7 @@ function renderList() {
     const flagged = !!S.flags[i];
     return '<article class="list-item' + (has ? (right ? " is-ok" : " is-bad") : "") + '">' +
       '<div class="list-item-head"><p class="list-item-meta">Question ' + (i + 1) + (q.llm ? LLM_TAG : '') + ' · ' + status + '</p>' +
-      '<button type="button" class="li-flag" data-i="' + i + '" aria-pressed="' + flagged + '" title="' + (flagged ? "Remove flag" : "Flag for later review") + '" aria-label="' + (flagged ? "Remove flag" : "Flag for later review") + '">' + FLAG_SVG + '</button></div>' +
+      '<span class="li-tools"><button type="button" class="li-copy" data-i="' + i + '" title="Copy question as JSON" aria-label="Copy question as JSON">' + COPY_SVG + '</button><button type="button" class="li-flag" data-i="' + i + '" aria-pressed="' + flagged + '" title="' + (flagged ? "Remove flag" : "Flag for later review") + '" aria-label="' + (flagged ? "Remove flag" : "Flag for later review") + '">' + FLAG_SVG + '</button></span></div>' +
       '<p class="list-item-prompt">' + fmt(q.q) + '</p>' +
       '<ul class="list-item-options">' + opts + '</ul>' +
       '<details class="list-answer"><summary></summary><div class="list-answer-panel">' + panel + '</div></details>' +
@@ -1125,6 +1127,8 @@ $("list-filters").addEventListener("click", e => {
   S.listFilter = b.dataset.f; save(); renderList(); bindToggles();
 });
 $("list-body").addEventListener("click", e => {
+  const c = e.target.closest(".li-copy");
+  if (c) { copyQuestion(+c.dataset.i, c); return; }
   const b = e.target.closest(".li-flag"); if (!b) return;
   const i = +b.dataset.i;
   if (S.flags[i]) delete S.flags[i]; else S.flags[i] = true;
