@@ -1,7 +1,7 @@
 {
  "exam": {
   "id": "aif-c01",
-  "title": "AIF-C01\n(AWS Certified AI Practitioner)",
+  "title": "AIF-C01\n(AWS AI Practitioner)",
   "about": "AWS AIF-C01 practice set: 453 questions. Answer one at a time in Focus, or review everything in List.",
   "blurb": "By Amazon Web Services",
   "llmTagTooltip": "An LLM helped with this question: it identified the correct option, or wrote the whole question"
