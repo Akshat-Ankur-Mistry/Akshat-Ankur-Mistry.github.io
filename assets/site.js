@@ -278,14 +278,24 @@
         if (!mark) return;
         var wm = mark.querySelector('.wm');
         var letters = [];
+        // Natural width of every letter. The transform and transition are switched off while
+        // measuring: getBoundingClientRect includes the fold-away scale, so measuring while the
+        // mark is short (or mid-transition) would store a near-zero width and the letters would
+        // never unfold again.
         function measure() {
             letters.forEach(function (c) {
-                c.style.removeProperty('--cw');
+                c.style.transition = 'none';
+                c.style.transform = 'none';
                 c.style.width = 'auto';
-                var w = c.getBoundingClientRect().width;
-                c.style.width = '';
-                c.style.setProperty('--cw', w + 'px');
             });
+            var widths = letters.map(function (c) { return c.getBoundingClientRect().width; });
+            letters.forEach(function (c, k) {
+                c.style.width = '';
+                c.style.transform = '';
+                if (widths[k] > 0) c.style.setProperty('--cw', widths[k] + 'px');
+            });
+            void mark.offsetWidth;
+            letters.forEach(function (c) { c.style.transition = ''; });
         }
         function span(cls, text) {
             var e = document.createElement('span');
@@ -1071,6 +1081,7 @@
         }
         window.addEventListener('resize', function () { if (!promoBox.hidden) buildPromo(); });
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!promoBox.hidden) buildPromo(); });
+        if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (!promoBox.hidden) buildPromo(); });
         // the boxes and the Promoted box are the page's resting state; search and a
         // category view each replace them
         function idle(show) {
