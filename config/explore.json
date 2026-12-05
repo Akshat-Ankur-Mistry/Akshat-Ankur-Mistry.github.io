@@ -25,19 +25,19 @@
       },
       {
         "label": "CCAO-F practice questions",
-        "link": "illustration/ccao-f/index.html"
+        "link": "questionnaire/?file=ccao-f"
       },
       {
         "label": "CCDV-F practice questions",
-        "link": "illustration/ccdv-f/index.html"
+        "link": "questionnaire/?file=ccdv-f"
       },
       {
         "label": "CCAR-F practice questions · Domain 3",
-        "link": "illustration/ccar-f/domain-3/index.html"
+        "link": "questionnaire/?file=ccar-f-domain-3"
       },
       {
         "label": "CCAR-P practice questions",
-        "link": "illustration/ccar-p/index.html"
+        "link": "questionnaire/?file=ccar-p"
       }
     ]
   },
@@ -201,29 +201,29 @@
           "items": [
             {
               "title": "CCAO-F · Associate (Foundations) · 200+ FREE Practice Questions",
-              "link": "illustration/ccao-f/index.html"
+              "link": "questionnaire/?file=ccao-f"
             },
             {
               "title": "CCDV-F · Developer (Foundations) · 230+ FREE Practice Questions",
-              "link": "illustration/ccdv-f/index.html"
+              "link": "questionnaire/?file=ccdv-f"
             },
             {
               "title": "CCAR-F · Architect (Foundations) · Domain 3 coverage",
-              "link": "illustration/ccar-f/domain-3/index.html"
+              "link": "questionnaire/?file=ccar-f-domain-3"
             },
             {
               "title": "CCAR-P · Architect (Professional) · 500 FREE Practice Questions",
-              "link": "illustration/ccar-p/index.html"
+              "link": "questionnaire/?file=ccar-p"
+            },
+            {
+              "title": "CCDV-P · Developer (Professional) · 138 FREE Practice Questions",
+              "link": "questionnaire/?file=ccdv-p"
             }
           ]
         },
         {
-          "title": "Template Questionnaires · Loader",
+          "title": "AWS · FREE Practice Questions",
           "items": [
-            {
-              "title": "CCDV-P · Developer (Professional) · 138 FREE Practice Questions",
-              "link": "questionnaire/?file=ccdv-p"
-            },
             {
               "title": "AWS AIF-C01 · AI Practitioner · 453 FREE Practice Questions",
               "link": "questionnaire/?file=aif-c01"
