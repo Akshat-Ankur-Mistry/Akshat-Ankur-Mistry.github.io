@@ -1399,7 +1399,8 @@
             q = q.trim();
             if (q !== lastQ) { showLoose = false; lastQ = q; }      // a new query starts with close matches only
             clearBtn.setAttribute('aria-label', input.value ? 'Clear search' : 'Close search');
-            if (!q) {
+            // results start at 2 characters (quote marks do not count); until then the search tip stays
+            if (q.replace(/["\u201c\u201d]/g, '').trim().length < 2) {
                 box.hidden = true;
                 box.innerHTML = '';
                 box.classList.remove('xp-split-on');
