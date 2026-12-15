@@ -100,6 +100,22 @@
           "from": "Aug 2026",
           "to": "Aug 2027",
           "url": ""
+        },
+        {
+          "provider": "Anthropic",
+          "name": "5. Claude Certified Developer - Professional",
+          "badge": "ccdv-p.png",
+          "from": "Dec 2026",
+          "to": "Dec 2027",
+          "url": ""
+        },
+        {
+          "provider": "AWS",
+          "name": "6. AWS Certified AI Practitioner",
+          "badge": "aif-c01.png",
+          "from": "Dec 2026",
+          "to": "Dec 2027",
+          "url": ""
         }
       ]
     },
