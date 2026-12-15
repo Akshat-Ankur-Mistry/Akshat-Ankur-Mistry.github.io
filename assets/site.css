@@ -2889,3 +2889,41 @@ body.explore.is-searching .xp-results.xp-split-on {
         flex: none;
     }
 }
+
+/* low-confidence (fuzzy) matches: behind a button at the bottom of the list, dimmer once shown */
+.xp-matches-more {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 0.5rem 0.4rem 0.3rem;
+    background: #141414;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+}
+
+.xp-more-btn {
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: transparent;
+    color: #cfcdc7;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.xp-more-btn:hover {
+    background: #232323;
+    color: #fff;
+}
+
+.xp-matches-note {
+    margin: 0;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.85rem;
+    color: #8f8c85;
+}
+
+.xp-row.is-loose .xp-row-title {
+    color: #b4b1aa;
+}

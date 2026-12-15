@@ -854,7 +854,7 @@
         var at = s.indexOf(tok);
         if (at >= 0) {
             for (i = 0; i < tok.length; i++) idx.push(map[at + i]);
-            return { score: 100 + tok.length * 2 + (isBoundary(low, map[at]) ? 20 : 0) - at * 0.2, idx: idx };
+            return { tier: 0, score: 100 + tok.length * 2 + (isBoundary(low, map[at]) ? 20 : 0) - at * 0.2, idx: idx };
         }
         var j = 0, end = -1;
         for (i = 0; i < s.length; i++) {
@@ -872,7 +872,7 @@
                 for (i = start; i <= end && j < tok.length; i++) {
                     if (s.charAt(i) === tok.charAt(j)) { idx.push(map[i]); if (isBoundary(low, map[i])) bounds++; j++; }
                 }
-                return { score: 50 - (span - tok.length) * 3 + bounds * 4 - start * 0.2, idx: idx };
+                return { tier: 1, score: 50 - (span - tok.length) * 3 + bounds * 4 - start * 0.2, idx: idx };
             }
         }
         var k = maxTypos(tok.length);
@@ -881,7 +881,7 @@
             if (f) {
                 var from = Math.max(0, f.end - tok.length + 1);
                 for (i = from; i <= f.end; i++) if (tok.indexOf(s.charAt(i)) >= 0) idx.push(map[i]);   // only letters of the word
-                return { score: 40 - f.dist * 12 + (isBoundary(low, map[from]) ? 10 : 0), idx: idx };
+                return { tier: 2, score: 40 - f.dist * 12 + (isBoundary(low, map[from]) ? 10 : 0), idx: idx };
             }
         }
         return null;
@@ -924,16 +924,17 @@
             for (var c = 0; c < ph.length; c++) marks[at + c] = true;
         }
         var tokens = rest.toLowerCase().split(/\s+/).map(normToken).filter(Boolean);
-        if (!tokens.length) return phrases.length ? { score: phraseScore, marks: marks } : null;
+        if (!tokens.length) return phrases.length ? { score: phraseScore, marks: marks, loose: false } : null;
         function run(list) {
-            var total = 0, m = {};
+            var total = 0, m = {}, loose = false;
             for (var n = 0; n < list.length; n++) {
                 var r = matchToken(list[n], sq);
                 if (!r) return null;
                 total += r.score;
+                if (r.tier) loose = true;      // not the exact letters in a row: a low-confidence match
                 r.idx.forEach(function (i) { m[i] = true; });
             }
-            return { score: total, marks: m };
+            return { score: total, marks: m, loose: loose };
         }
         var best = run(tokens);
         if (tokens.length > 1) {
@@ -1244,7 +1245,7 @@
         // a short usage note shown while the field is open and empty (replaces the old 'Try' links)
         var noteText = cfg['search-note'] || '';
         var hints = noteText ? [noteText] : [];
-        var active = -1, searching = false, selCat = 'all';
+        var active = -1, searching = false, selCat = 'all', showLoose = false, lastQ = '';
 
         // the page turns dark while search is open
         function applyTheme() {
@@ -1310,6 +1311,7 @@
 
         function render(q) {
             q = q.trim();
+            if (q !== lastQ) { showLoose = false; lastQ = q; }      // a new query starts with close matches only
             clearBtn.setAttribute('aria-label', input.value ? 'Clear search' : 'Close search');
             if (!q) {
                 box.hidden = true;
@@ -1334,7 +1336,15 @@
                     if (gm) found.push({ group: g, cat: c, m: gm, order: -1 + gi * 0.001 });
                 });
             });
-            found.sort(function (a, b) { return b.m.score - a.m.score || a.order - b.order; });
+            // close matches first (exact letters in a row), best score first; low-confidence ones (letters
+            // out of order or spelling slips) come after them and stay hidden behind a button. Quoted
+            // (exact) text never produces low-confidence matches, so that button never appears for it.
+            found.sort(function (a, b) { return (a.m.loose ? 1 : 0) - (b.m.loose ? 1 : 0) || b.m.score - a.m.score || a.order - b.order; });
+            var strongCount = found.filter(function (f) { return !f.m.loose; }).length;
+            var looseCount = found.length - strongCount;
+            var noClose = found.length > 0 && !strongCount;          // nothing close: show the loose ones outright
+            var withLoose = showLoose || noClose;
+            if (!withLoose) found = found.slice(0, strongCount);
             box.classList.remove('xp-split-on');
             if (!found.length) {
                 var empty = el('div', 'xp-empty');
@@ -1356,7 +1366,7 @@
             if (selCat !== 'all' && !byCat.some(function (g) { return g.cat.id === selCat; })) selCat = 'all';
 
             function buildRow(f) {
-                var a = el('a', 'xp-row');
+                var a = el('a', 'xp-row' + (f.m.loose ? ' is-loose' : ''));
                 var t = el('span', 'xp-row-title');
                 if (f.group) {
                     // the sub-category itself: opens its category, scrolled to it
@@ -1401,6 +1411,21 @@
                 list.appendChild(head);
                 g.rows.forEach(function (f) { list.appendChild(buildRow(f)); });
             });
+            if (noClose) {
+                list.insertBefore(el('p', 'xp-matches-note', 'No close matches. Showing loosely matching results.'), list.firstChild);
+            } else if (!withLoose && looseCount) {
+                var more = el('div', 'xp-matches-more');
+                var mb = el('button', 'xp-more-btn', 'Show ' + looseCount + ' loosely matching result' + (looseCount === 1 ? '' : 's'));
+                mb.type = 'button';
+                mb.title = 'Typos and letters out of order';
+                mb.addEventListener('click', function () {
+                    showLoose = true;
+                    render(input.value);
+                    input.focus();
+                });
+                more.appendChild(mb);
+                list.appendChild(more);
+            }
             split.appendChild(rail);
             split.appendChild(list);
             box.appendChild(split);
