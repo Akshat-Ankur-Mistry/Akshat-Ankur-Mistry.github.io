@@ -529,13 +529,13 @@ html.welcome-open, html.welcome-open body { overflow:hidden !important; }
 /* Phones and portrait screens: own layout, left aligned, buttons pinned to the bottom */
 @media (max-width:760px), (orientation:portrait) {
   .welcome { align-items:stretch; padding:max(32px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom)); }
-  .welcome-inner { display:flex; flex-direction:column; align-items:stretch; text-align:left; min-height:100%; margin:0; }
-  .welcome-title { text-align:left; margin:auto 0 0; }
+  .welcome-inner { display:flex; flex-direction:column; align-items:stretch; text-align:center; min-height:100%; margin:0; }
+  .welcome-title { text-align:center; margin:auto 0 0; }
   .welcome-title .wt-1 { font-size:clamp(3.2rem,19vw,6rem); font-weight:500; letter-spacing:-.01em; text-indent:0; line-height:.95; }
   .welcome-title .wt-2 { font-size:1.2rem; font-weight:400; white-space:normal; line-height:1.3; margin-top:.7em; }
   .welcome-title .wt-3 { display:inline-block; margin-top:20px; padding:7px 12px; border:1px solid color-mix(in srgb,var(--focus-ring) 55%, transparent); border-radius:999px; font-size:.7rem; letter-spacing:.2em; text-indent:0; }
-  .welcome-desc { text-align:left; text-indent:0; margin:24px 0 0; font-size:.72rem; }
-  .welcome-rule { margin:20px 0 0; width:40px; }
+  .welcome-desc { text-align:center; text-indent:.28em; margin:24px 0 0; font-size:.72rem; }
+  .welcome-rule { margin:20px auto 0; width:40px; }
   .welcome-actions { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin-top:auto; padding-top:40px; }
   .welcome-primary, .welcome-ghost { width:100%; height:52px; }
   .welcome-primary kbd { display:none; }
