@@ -1245,7 +1245,7 @@
         // a short usage note shown while the field is open and empty (replaces the old 'Try' links)
         var noteText = cfg['search-note'] || '';
         var hints = noteText ? [noteText] : [];
-        var active = -1, searching = false, selCat = 'all', showLoose = false, lastQ = '';
+        var active = -1, searching = false, showLoose = false, lastQ = '';
 
         // the page turns dark while search is open
         function applyTheme() {
@@ -1277,7 +1277,6 @@
             wrap.classList.remove('is-open');
             openBtn.tabIndex = 0;
             input.value = '';
-            selCat = 'all';
             input.blur();
             clearBtn.hidden = true;
             box.hidden = true;
@@ -1357,13 +1356,12 @@
                 return;
             }
 
-            // every match, grouped by its top-level category: a rail of groups (with counts) on the
-            // left, the matches of the chosen group (or of all) on the right. Both scroll inside
-            // themselves, so the page never does.
+            // every match, grouped by its top-level category: one tile per category that has matches.
+            // The tiles share the panel equally (1, 2 or 3 columns) and the panel is only as wide as
+            // that needs; each tile scrolls inside itself, so the page never does.
             var byCat = cats.map(function (c) {
                 return { cat: c, rows: found.filter(function (f) { return (f.group ? f.cat : f.it.cat) === c; }) };
             }).filter(function (g) { return g.rows.length; });
-            if (selCat !== 'all' && !byCat.some(function (g) { return g.cat.id === selCat; })) selCat = 'all';
 
             function buildRow(f) {
                 var a = el('a', 'xp-row' + (f.m.loose ? ' is-loose' : ''));
@@ -1387,34 +1385,27 @@
                 a.appendChild(t);
                 return a;
             }
-            function railItem(label, count, id) {
-                var b = el('button', 'xp-rail-item' + (selCat === id ? ' is-on' : ''));
-                b.type = 'button';
-                b.appendChild(el('span', 'xp-rail-name', label));
-                b.appendChild(el('span', 'xp-rail-count', String(count)));
-                b.addEventListener('click', function () {
-                    selCat = id;
-                    render(input.value);
-                    input.focus();
-                });
-                return b;
-            }
 
-            var split = el('div', 'xp-split'), rail = el('div', 'xp-rail'), list = el('div', 'xp-matches');
-            rail.appendChild(railItem('All results', found.length, 'all'));
-            byCat.forEach(function (g) { rail.appendChild(railItem(g.cat.title, g.rows.length, g.cat.id)); });
+            var tiles = el('div', 'xp-tiles');
+            tiles.style.gridTemplateColumns = 'repeat(' + byCat.length + ', minmax(0, 1fr))';
             byCat.forEach(function (g) {
-                if (selCat !== 'all' && g.cat.id !== selCat) return;
-                var head = el('div', 'xp-matches-head');
+                var tile = el('section', 'xp-tile');
+                var head = el('div', 'xp-tile-head');
                 head.appendChild(el('span', null, g.cat.title));
-                head.appendChild(el('span', 'xp-matches-count', String(g.rows.length)));
-                list.appendChild(head);
-                g.rows.forEach(function (f) { list.appendChild(buildRow(f)); });
+                head.appendChild(el('span', 'xp-tile-count', String(g.rows.length)));
+                var body = el('div', 'xp-tile-body');
+                g.rows.forEach(function (f) { body.appendChild(buildRow(f)); });
+                tile.appendChild(head);
+                tile.appendChild(body);
+                tiles.appendChild(tile);
             });
+            box.appendChild(tiles);
+
+            var foot = null;
             if (noClose) {
-                list.insertBefore(el('p', 'xp-matches-note', 'No close matches. Showing loosely matching results.'), list.firstChild);
+                foot = el('p', 'xp-foot xp-foot-note', 'No close matches. Showing loosely matching results.');
             } else if (!withLoose && looseCount) {
-                var more = el('div', 'xp-matches-more');
+                foot = el('div', 'xp-foot');
                 var mb = el('button', 'xp-more-btn', 'Show ' + looseCount + ' loosely matching result' + (looseCount === 1 ? '' : 's'));
                 mb.type = 'button';
                 mb.title = 'Typos and letters out of order';
@@ -1423,12 +1414,10 @@
                     render(input.value);
                     input.focus();
                 });
-                more.appendChild(mb);
-                list.appendChild(more);
+                foot.appendChild(mb);
             }
-            split.appendChild(rail);
-            split.appendChild(list);
-            box.appendChild(split);
+            if (foot) box.appendChild(foot);
+            box.dataset.cols = String(Math.min(byCat.length, 3));
             box.classList.add('xp-split-on');
             setActive(0);
         }
