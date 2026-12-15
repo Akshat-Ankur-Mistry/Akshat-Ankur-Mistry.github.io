@@ -126,15 +126,15 @@
       "cards": [
         {
           "provider": "AWS",
-          "title": "AWS Certified AI Practitioner",
-          "subtitle": "AIF-C01",
-          "start": "Early Nov, 2026"
+          "title": "AWS Certified Generative AI Developer - Professional",
+          "subtitle": "AIP-C01",
+          "start": "Mid Dec, 2026"
         },
         {
-          "provider": "Anthropic",
-          "title": "Claude Certified Developer - Professional",
-          "subtitle": "CCDV-P",
-          "start": "Mid Nov, 2026"
+          "provider": "NVIDIA",
+          "title": "NVIDIA Generative AI LLM",
+          "subtitle": "NCA-GENL",
+          "start": "Mid Dec, 2026"
         }
       ]
     }
