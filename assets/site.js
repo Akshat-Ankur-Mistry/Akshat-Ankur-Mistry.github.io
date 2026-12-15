@@ -1233,7 +1233,7 @@
 
         // ----- search -----
         // Clicking the pill opens search MODE: the page turns black, the layout moves up, the
-        // boxes go away and the hints appear. Typing swaps the hints for the best matches.
+        // boxes go away and the search tip appears. Typing swaps the tip for the best matches.
         // Esc, the x (when the field is empty) or a click on the background leaves search mode.
         var wrap = document.getElementById('xp-search');
         var input = document.getElementById('xp-input');
@@ -1241,7 +1241,9 @@
         var clearBtn = document.getElementById('xp-clear');
         var box = document.getElementById('xp-results');
         var hintsBox = document.getElementById('xp-hints');
-        var hints = (cfg.promoted && cfg.promoted.items) || [];   // the same links as the Promoted box
+        // a short usage note shown while the field is open and empty (replaces the old 'Try' links)
+        var noteText = cfg['search-note'] || '';
+        var hints = noteText ? [noteText] : [];
         var active = -1, searching = false;
 
         // the page turns dark while search is open
@@ -1250,19 +1252,9 @@
         }
 
         hintsBox.innerHTML = '';
-        if (hints.length) {
-            hintsBox.appendChild(el('p', 'xp-hints-title', cfg['hints-title'] || 'Try'));
-            var hl = el('div', 'xp-hint-list');
-            hints.forEach(function (h) {
-                var a = el('a', 'xp-hint');
-                linkAttrs(a, h.link);
-                a.appendChild(el('span', 'xp-hint-label', h.label));
-                var go = el('span', 'xp-go');
-                go.innerHTML = ARROW_UP_RIGHT;
-                a.appendChild(go);
-                hl.appendChild(a);
-            });
-            hintsBox.appendChild(hl);
+        if (noteText) {
+            hintsBox.appendChild(el('p', 'xp-hints-title', cfg['hints-title'] || 'Search tip'));
+            hintsBox.appendChild(el('p', 'xp-note', noteText));
         }
 
         function openSearch() {

@@ -2773,3 +2773,15 @@ and the contacts (the contacts themselves stay where they were) ---------- */
     }
 }
 
+/* search tip: a short note under the search field while it is open and empty */
+.xp-note {
+    margin: 0;
+    padding: 0 0.95rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #5f5c56;
+}
+
+body.explore.xp-dark .xp-note {
+    color: #b4b1aa;
+}
