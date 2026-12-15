@@ -2903,3 +2903,25 @@ body.explore.is-searching .xp-results.xp-split-on[data-cols="3"] {
 .xp-results[hidden] {
     display: none !important;
 }
+
+/* tiny result numbers (position within the tile) */
+.xp-tile-body .xp-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+}
+
+.xp-tile-body .xp-row-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.xp-row-num {
+    flex: none;
+    min-width: 1.2em;
+    font-size: 0.65rem;
+    line-height: 1;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #6f6c66;
+}

@@ -1365,8 +1365,11 @@
                 return { cat: c, rows: found.filter(function (f) { return (f.group ? f.cat : f.it.cat) === c; }) };
             }).filter(function (g) { return g.rows.length; });
 
-            function buildRow(f) {
+            function buildRow(f, n) {
                 var a = el('a', 'xp-row' + (f.m.loose ? ' is-loose' : ''));
+                var num = el('span', 'xp-row-num', String(n));      // position within its tile
+                num.setAttribute('aria-hidden', 'true');
+                a.appendChild(num);
                 var t = el('span', 'xp-row-title');
                 if (f.group) {
                     // the sub-category itself: opens its category, scrolled to it
@@ -1395,7 +1398,7 @@
                 head.appendChild(el('span', null, g.cat.title));
                 head.appendChild(el('span', 'xp-tile-count', String(g.rows.length)));
                 var body = el('div', 'xp-tile-body');
-                g.rows.forEach(function (f) { body.appendChild(buildRow(f)); });
+                g.rows.forEach(function (f, i) { body.appendChild(buildRow(f, i + 1)); });
                 tile.appendChild(head);
                 tile.appendChild(body);
                 tiles.appendChild(tile);
