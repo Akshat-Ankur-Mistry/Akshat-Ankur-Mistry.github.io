@@ -228,6 +228,10 @@
             {
               "title": "AWS AIF-C01 · AI Practitioner · 858 FREE Practice Questions",
               "link": "questionnaire/?file=aif-c01"
+            },
+            {
+              "title": "AWS Certified Generative AI Developer – Professional (AIP-C01) · 611 FREE Practice Questions",
+              "link": "questionnaire/?file=aip-c01"
             }
           ]
         }
