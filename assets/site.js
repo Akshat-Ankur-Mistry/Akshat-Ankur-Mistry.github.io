@@ -1281,6 +1281,7 @@
             clearBtn.hidden = true;
             box.hidden = true;
             box.innerHTML = '';
+            box.classList.remove('xp-split-on');
             hintsBox.hidden = true;
             idle(true);
             active = -1;
@@ -1315,6 +1316,7 @@
             if (!q) {
                 box.hidden = true;
                 box.innerHTML = '';
+                box.classList.remove('xp-split-on');
                 active = -1;
                 hintsBox.hidden = !(searching && hints.length);
                 return;
@@ -1379,7 +1381,6 @@
                 } else {
                     linkAttrs(a, f.it.link);
                     a.title = f.it.title;
-                    if (f.it.group) a.appendChild(el('span', 'xp-row-cat', f.it.group));
                     t.appendChild(markedTitle(f.it.title, f.m.marks));
                 }
                 a.appendChild(t);
@@ -1419,7 +1420,7 @@
             if (foot) box.appendChild(foot);
             box.dataset.cols = String(Math.min(byCat.length, 3));
             box.classList.add('xp-split-on');
-            setActive(0);
+            active = -1;     // nothing is highlighted until the mouse hovers or an arrow key is pressed
         }
 
         openBtn.addEventListener('click', openSearch);
@@ -1432,10 +1433,10 @@
         });
         input.addEventListener('keydown', function (e) {
             if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active < 0 ? rows().length - 1 : active - 1); }
             else if (e.key === 'Enter') {
                 var r = rows();
-                if (r.length) { e.preventDefault(); r[Math.max(active, 0)].click(); }
+                if (r.length && active >= 0) { e.preventDefault(); r[active].click(); }
             }
         });
         document.addEventListener('keydown', function (e) {

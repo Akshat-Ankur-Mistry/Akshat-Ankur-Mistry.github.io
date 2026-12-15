@@ -2899,3 +2899,7 @@ body.explore.is-searching .xp-results.xp-split-on[data-cols="3"] {
 .xp-row.is-loose .xp-row-title {
     color: #b4b1aa;
 }
+
+.xp-results[hidden] {
+    display: none !important;
+}
