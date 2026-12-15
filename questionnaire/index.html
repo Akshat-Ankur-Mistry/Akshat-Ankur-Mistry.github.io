@@ -516,6 +516,14 @@ html.welcome-open, html.welcome-open body { overflow:hidden !important; }
 /* Banner: title, credit line, one rule, buttons */
 .welcome-title { margin-bottom:clamp(10px,2vh,18px); }
 .welcome-desc { margin:0 auto clamp(16px,3vh,26px); }
+/* Banner title: code, full name (shrinks to fit the width), tier in caps */
+.welcome { padding:24px 12px; }
+.welcome-inner { max-width:none; }
+.welcome-title { margin-bottom:clamp(14px,2.6vh,22px); text-indent:0; letter-spacing:0; line-height:1; font-weight:400; overflow-wrap:normal; }
+.welcome-title .wt { display:block; white-space:nowrap; }
+.welcome-title .wt-1 { font-size:clamp(2.6rem,min(14vw,15vh),4.5rem); font-weight:400; letter-spacing:.02em; text-indent:.02em; color:var(--text); line-height:1; }
+.welcome-title .wt-2 { font-weight:500; letter-spacing:0; color:color-mix(in srgb,var(--text) 82%, transparent); line-height:1.15; margin-top:.4em; }
+.welcome-title .wt-3 { font-size:.8rem; font-weight:600; letter-spacing:.22em; text-indent:.22em; text-transform:uppercase; color:var(--focus-ring); line-height:1; margin-top:.9em; }
 /* Width handles belong to Focus/Flagged only */
 html.is-list .q-sizer { display:none !important; }
 /* Download dialog: minimal polish */
@@ -830,7 +838,8 @@ function validate(d) {
   const e = d.exam;
   e.id = String(e.id || "exam");
   e.title = String(e.title || e.id);
-  e.flatTitle = e.title.replace(/\s*[\r\n]+\s*/g, " ").trim();
+  { const L = e.title.split(/\s*[\r\n]+\s*/).filter(Boolean);
+    e.flatTitle = (L.length >= 3 ? [L[0]].concat(L.slice(2)) : L).join(" ").trim() || e.id; }
   e.about = e.about || e.flatTitle + " practice set. Answer one at a time in Focus, or review everything in List.";
   e.llmTagTooltip = e.llmTagTooltip || "LLM authored";
   return d;
@@ -1327,16 +1336,36 @@ syncTiming();
 $("timing-ok").value = S.delayOk;
 $("timing-bad").value = S.delayBad;
 $("brand").textContent = EXAM.flatTitle;
-$("welcome-title").textContent = EXAM.title;
+renderWelcomeTitle();
 { const d = $("welcome-desc"), has = !!EXAM.blurb;
   d.textContent = EXAM.blurb || ""; d.hidden = !has;
   document.querySelector(".welcome-rule-2").hidden = !has; }
-$("welcome-title").style.whiteSpace = "pre-line";
 document.title = EXAM.flatTitle;
 if (S.idx > N) S.idx = 0;
 applyTheme();
 setView(S.view);
 applyLayout();
+
+function renderWelcomeTitle() {
+  const h = $("welcome-title"), L = EXAM.title.split(/\s*[\r\n]+\s*/).filter(Boolean);
+  const parts = L.length > 3 ? [L[0], L[1], L.slice(2).join(" \u00b7 ")] : L;
+  h.textContent = "";
+  parts.forEach((t, i) => { const s = document.createElement("span"); s.className = "wt wt-" + (i + 1); s.textContent = t; h.appendChild(s); });
+  fitWelcomeTitle();
+}
+function fitWelcomeTitle() {
+  const h = $("welcome-title"); if (!h) return;
+  const d = $("welcome-desc");
+  if (d && !d.hidden) { d.style.whiteSpace = "nowrap"; d.style.fontSize = ""; let f = parseFloat(getComputedStyle(d).fontSize); while (d.scrollWidth > d.clientWidth + 0.5 && f > 8) { f -= 0.5; d.style.fontSize = f + "px"; } }
+  const sizes = [null, 28, 13];
+  h.querySelectorAll(".wt").forEach((el, i) => {
+    el.style.fontSize = "";
+    if (i === 0) { let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 0.5 && s > 18) { s -= 1; el.style.fontSize = s + "px"; } }
+    else if (i === 1) { let s = sizes[1]; el.style.fontSize = s + "px"; while (el.scrollWidth > el.clientWidth + 0.5 && s > 9) { s -= 0.5; el.style.fontSize = s + "px"; } }
+  });
+}
+window.addEventListener("resize", fitWelcomeTitle);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWelcomeTitle);
 
 let welcomeOpen = true;
 const wel = $("welcome"); wel.hidden = false;
