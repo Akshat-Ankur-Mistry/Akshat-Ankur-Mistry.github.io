@@ -527,7 +527,18 @@ html.welcome-open, html.welcome-open body { overflow:hidden !important; }
 .welcome-actions { margin-top:44px; }
 .welcome-desc { margin:0 auto 19px; }
 /* Phones and portrait screens: own layout, left aligned, buttons pinned to the bottom */
-@media (max-width:760px), (orientation:portrait) {
+@media (orientation:landscape) {
+  #welcome { padding:12px; }
+  #welcome .welcome-title { margin-bottom:calc(16px * var(--wk,1)); }
+  #welcome .welcome-title .wt-1 { font-size:calc(72px * var(--wk,1)); }
+  #welcome .welcome-title .wt-3 { font-size:calc(12.8px * var(--wk,1)); }
+  #welcome .welcome-desc { margin:0 auto calc(19px * var(--wk,1)); font-size:calc(12.48px * var(--wk,1)); }
+  #welcome .welcome-rule { width:calc(56px * var(--wk,1)); }
+  #welcome .welcome-actions { margin-top:calc(44px * var(--wk,1)); gap:calc(12px * var(--wk,1)); flex-wrap:nowrap; }
+  #welcome .welcome-primary, #welcome .welcome-ghost { height:calc(46px * var(--wk,1)); padding:0 calc(26px * var(--wk,1)); gap:calc(12px * var(--wk,1)); font-size:calc(14.4px * var(--wk,1)); white-space:nowrap; }
+  #welcome .welcome-primary kbd { min-width:calc(22px * var(--wk,1)); height:calc(20px * var(--wk,1)); padding:0 calc(5px * var(--wk,1)); font-size:calc(11.84px * var(--wk,1)); }
+}
+@media (orientation:portrait) {
   .welcome { align-items:stretch; padding:max(32px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom)); }
   .welcome-inner { display:flex; flex-direction:column; align-items:stretch; text-align:center; min-height:100%; margin:0; }
   .welcome-title { text-align:center; margin:auto 0 0; }
@@ -1371,18 +1382,21 @@ function renderWelcomeTitle() {
 }
 function fitWelcomeTitle() {
   const h = $("welcome-title"), inner = document.querySelector("#welcome .welcome-inner"); if (!h || !inner) return;
-  const mob = window.matchMedia("(max-width:760px), (orientation:portrait)").matches, d = $("welcome-desc");
+  const mob = window.matchMedia("(orientation:portrait)").matches, d = $("welcome-desc");
   /* landscape: one fixed design (1280 x 630) scaled to the window; phones/portrait use their own layout */
-  inner.style.zoom = mob ? "" : String(Math.max(0.3, Math.min(innerWidth / 1280, innerHeight / 630)));
+  const k = Math.max(0.3, Math.min(innerWidth / 1280, innerHeight / 630)), wel = $("welcome");
+  if (mob) wel.style.removeProperty("--wk"); else wel.style.setProperty("--wk", String(k));
+  inner.style.zoom = "";
   if (d) { d.style.whiteSpace = ""; d.style.fontSize = "";
-    if (!mob && !d.hidden) { d.style.whiteSpace = "nowrap"; let f = parseFloat(getComputedStyle(d).fontSize); while (d.scrollWidth > d.clientWidth + 0.5 && f > 8) { f -= 0.5; d.style.fontSize = f + "px"; } } }
+    if (!mob && !d.hidden) { d.style.whiteSpace = "nowrap"; let f = parseFloat(getComputedStyle(d).fontSize); while (d.scrollWidth > d.clientWidth + 0.5 && f > 4) { f -= 0.5; d.style.fontSize = f + "px"; } } }
   h.querySelectorAll(".wt").forEach((el, i) => {
     el.style.fontSize = "";
-    if (i === 0) { let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 0.5 && s > 18) { s -= 1; el.style.fontSize = s + "px"; } }
-    else if (i === 1 && !mob) { let s = 28; el.style.fontSize = s + "px"; while (el.scrollWidth > el.clientWidth + 0.5 && s > 9) { s -= 0.5; el.style.fontSize = s + "px"; } }
+    if (i === 0) { let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 0.5 && s > 14) { s -= 1; el.style.fontSize = s + "px"; } }
+    else if (i === 1 && !mob) { let s = 28 * k; el.style.fontSize = s + "px"; while (el.scrollWidth > el.clientWidth + 0.5 && s > 5) { s -= 0.5; el.style.fontSize = s + "px"; } }
   });
 }
 window.addEventListener("resize", fitWelcomeTitle);
+window.addEventListener("orientationchange", () => { setTimeout(fitWelcomeTitle, 120); setTimeout(fitWelcomeTitle, 500); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWelcomeTitle);
 
 let welcomeOpen = true;
