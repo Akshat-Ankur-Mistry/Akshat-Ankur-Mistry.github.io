@@ -1244,7 +1244,7 @@
         // a short usage note shown while the field is open and empty (replaces the old 'Try' links)
         var noteText = cfg['search-note'] || '';
         var hints = noteText ? [noteText] : [];
-        var active = -1, searching = false;
+        var active = -1, searching = false, selCat = 'all';
 
         // the page turns dark while search is open
         function applyTheme() {
@@ -1276,6 +1276,7 @@
             wrap.classList.remove('is-open');
             openBtn.tabIndex = 0;
             input.value = '';
+            selCat = 'all';
             input.blur();
             clearBtn.hidden = true;
             box.hidden = true;
@@ -1334,7 +1335,7 @@
                 });
             });
             found.sort(function (a, b) { return b.m.score - a.m.score || a.order - b.order; });
-            found = found.slice(0, 8);
+            box.classList.remove('xp-split-on');
             if (!found.length) {
                 var empty = el('div', 'xp-empty');
                 empty.appendChild(el('h2', 'xp-empty-title', 'No results found'));
@@ -1345,7 +1346,16 @@
                 active = -1;
                 return;
             }
-            found.forEach(function (f) {
+
+            // every match, grouped by its top-level category: a rail of groups (with counts) on the
+            // left, the matches of the chosen group (or of all) on the right. Both scroll inside
+            // themselves, so the page never does.
+            var byCat = cats.map(function (c) {
+                return { cat: c, rows: found.filter(function (f) { return (f.group ? f.cat : f.it.cat) === c; }) };
+            }).filter(function (g) { return g.rows.length; });
+            if (selCat !== 'all' && !byCat.some(function (g) { return g.cat.id === selCat; })) selCat = 'all';
+
+            function buildRow(f) {
                 var a = el('a', 'xp-row');
                 var t = el('span', 'xp-row-title');
                 if (f.group) {
@@ -1356,18 +1366,45 @@
                         closeSearch();
                         openCategory(f.cat, undefined, f.group.title);
                     });
-                    a.appendChild(el('span', 'xp-row-cat', f.cat.title));
                     t.appendChild(document.createTextNode('Sub-category: '));
                     t.appendChild(el('em', 'xp-row-sub', '\u201c' + f.group.title + '\u201d'));
                 } else {
                     linkAttrs(a, f.it.link);
                     a.title = f.it.title;
-                    a.appendChild(el('span', 'xp-row-cat', f.it.cat.title));
+                    if (f.it.group) a.appendChild(el('span', 'xp-row-cat', f.it.group));
                     t.appendChild(markedTitle(f.it.title, f.m.marks));
                 }
                 a.appendChild(t);
-                box.appendChild(a);
+                return a;
+            }
+            function railItem(label, count, id) {
+                var b = el('button', 'xp-rail-item' + (selCat === id ? ' is-on' : ''));
+                b.type = 'button';
+                b.appendChild(el('span', 'xp-rail-name', label));
+                b.appendChild(el('span', 'xp-rail-count', String(count)));
+                b.addEventListener('click', function () {
+                    selCat = id;
+                    render(input.value);
+                    input.focus();
+                });
+                return b;
+            }
+
+            var split = el('div', 'xp-split'), rail = el('div', 'xp-rail'), list = el('div', 'xp-matches');
+            rail.appendChild(railItem('All results', found.length, 'all'));
+            byCat.forEach(function (g) { rail.appendChild(railItem(g.cat.title, g.rows.length, g.cat.id)); });
+            byCat.forEach(function (g) {
+                if (selCat !== 'all' && g.cat.id !== selCat) return;
+                var head = el('div', 'xp-matches-head');
+                head.appendChild(el('span', null, g.cat.title));
+                head.appendChild(el('span', 'xp-matches-count', String(g.rows.length)));
+                list.appendChild(head);
+                g.rows.forEach(function (f) { list.appendChild(buildRow(f)); });
             });
+            split.appendChild(rail);
+            split.appendChild(list);
+            box.appendChild(split);
+            box.classList.add('xp-split-on');
             setActive(0);
         }
 

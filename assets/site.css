@@ -2785,3 +2785,107 @@ and the contacts (the contacts themselves stay where they were) ---------- */
 body.explore.xp-dark .xp-note {
     color: #b4b1aa;
 }
+
+/* ---------- explore: grouped search results (rail of groups + the matches) ----------
+When results exist the box turns into two panes that each scroll inside themselves. */
+body.explore.is-searching .xp-results.xp-split-on {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+    padding: 0.4rem;
+    height: min(34rem, 100%);
+}
+
+.xp-split {
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    min-height: 0;
+}
+
+.xp-rail,
+.xp-matches {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #444 transparent;
+}
+
+.xp-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.25rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.xp-rail-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 0;
+    border-radius: 0.65rem;
+    background: transparent;
+    color: #b4b1aa;
+    font: inherit;
+    font-size: 0.92rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.xp-rail-item:hover {
+    background: #1d1d1d;
+    color: #fff;
+}
+
+.xp-rail-item.is-on {
+    background: #262626;
+    color: #fff;
+}
+
+.xp-rail-count,
+.xp-matches-count {
+    font-size: 0.75rem;
+    color: #8f8c85;
+    font-variant-numeric: tabular-nums;
+}
+
+.xp-matches-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    padding: 0.45rem 0.95rem 0.35rem;
+    background: #141414;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8f8c85;
+}
+
+@media (max-width: 900px) {
+    body.explore.is-searching .xp-results.xp-split-on {
+        height: 60vh;
+    }
+    .xp-split {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .xp-rail {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .xp-rail-item {
+        width: auto;
+        flex: none;
+    }
+}
