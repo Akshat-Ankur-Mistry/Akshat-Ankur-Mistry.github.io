@@ -948,20 +948,59 @@
     }
 
     // the title with matched letters wrapped in <mark>
-    function markedTitle(title, marks) {
+    function markedTitle(title, marks, from, to) {
         var frag = document.createDocumentFragment(), run = '', on = false;
+        from = from || 0;
+        to = to === undefined ? title.length : to;
         function flush() {
             if (!run) return;
             frag.appendChild(on ? el('mark', null, run) : document.createTextNode(run));
             run = '';
         }
-        for (var i = 0; i < title.length; i++) {
+        for (var i = from; i < to; i++) {
             var m = !!marks[i];
             if (m !== on) { flush(); on = m; }
             run += title.charAt(i);
         }
         flush();
         return frag;
+    }
+
+    // A result title is clamped to two lines. Only when that cut-off hides the matched text, show the
+    // start of the title, then "...", then the match with a few words either side (and "..." again if
+    // the title goes on). Titles whose match is already visible are left whole.
+    function matchHidden(el) {
+        if (el.scrollHeight <= el.clientHeight + 1) return false;
+        var bottom = el.getBoundingClientRect().bottom, ms = el.querySelectorAll('mark');
+        for (var i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().top >= bottom - 2) return true;
+        return false;
+    }
+    function trimToMatch(el, title, marks) {
+        if (!matchHidden(el)) return;
+        var idx = Object.keys(marks).map(Number).sort(function (a, b) { return a - b; });
+        if (!idx.length) return;
+        var first = idx[0], last = idx[idx.length - 1], n = title.length;
+        var headEnd = title.indexOf(' ', 14);
+        if (headEnd < 0 || headEnd > 24) headEnd = Math.min(20, n);
+        [18, 8, 0].some(function (ctx) {
+            var ws = Math.max(0, first - ctx);
+            if (ws > 0 && title.charAt(ws - 1) !== ' ') { var sp = title.indexOf(' ', ws); ws = (sp >= 0 && sp < first) ? sp + 1 : first; }
+            var lim = Math.min(last, first + 40);                    // very spread-out matches: keep the first stretch
+            var we = Math.min(n, lim + 1 + ctx);
+            if (we < n && title.charAt(we) !== ' ') { var sb = title.lastIndexOf(' ', we); we = sb > lim ? sb : Math.min(n, lim + 1); }
+            var frag = document.createDocumentFragment();
+            if (ws <= headEnd + 3) {
+                frag.appendChild(markedTitle(title, marks, 0, we));
+            } else {
+                frag.appendChild(markedTitle(title, marks, 0, headEnd));
+                frag.appendChild(document.createTextNode(' \u2026 '));
+                frag.appendChild(markedTitle(title, marks, ws, we));
+            }
+            if (we < n) frag.appendChild(document.createTextNode(' \u2026'));
+            el.innerHTML = '';
+            el.appendChild(frag);
+            return !matchHidden(el);                                  // fits now: stop; otherwise try a tighter window
+        });
     }
 
     var ARROW_UP_RIGHT = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" ' +
@@ -1385,6 +1424,7 @@
                     linkAttrs(a, f.it.link);
                     a.title = f.it.title;
                     t.appendChild(markedTitle(f.it.title, f.m.marks));
+                    t._trim = { title: f.it.title, marks: f.m.marks };
                 }
                 a.appendChild(t);
                 return a;
@@ -1423,6 +1463,9 @@
             if (foot) box.appendChild(foot);
             box.dataset.cols = String(Math.min(byCat.length, 3));
             box.classList.add('xp-split-on');
+            Array.prototype.forEach.call(box.querySelectorAll('.xp-row-title'), function (te) {
+                if (te._trim) trimToMatch(te, te._trim.title, te._trim.marks);
+            });
             active = -1;     // nothing is highlighted until the mouse hovers or an arrow key is pressed
         }
 
