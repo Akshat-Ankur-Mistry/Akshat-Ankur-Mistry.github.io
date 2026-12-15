@@ -978,6 +978,29 @@
         for (var i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().top > top + lh * 0.9) return true;   // not on line 1
         return false;
     }
+    // Last step for a title that still overflows (match on the first line, e.g. a search for its start):
+    // keep the beginning and cut the end at a word with " ..." so it fits the two lines exactly.
+    function trimEnd(el, title, marks) {
+        function put(k) {
+            el.innerHTML = '';
+            el.appendChild(markedTitle(title, marks, 0, k));
+            el.appendChild(document.createTextNode(' \u2026'));
+        }
+        var lo = 1, hi = title.length - 1, best = 1;
+        while (lo <= hi) {
+            var mid = (lo + hi) >> 1;
+            put(mid);
+            if (!isClamped(el)) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        var sp = title.lastIndexOf(' ', best);
+        if (sp > 8) best = sp;
+        put(best);
+    }
+    function fitTitle(el, title, marks) {
+        if (!isClamped(el)) return;
+        if (needsTrim(el)) trimToMatch(el, title, marks);       // match further in: start ... match ...
+        if (isClamped(el)) trimEnd(el, title, marks);           // still too long: start of the title ...
+    }
     function trimToMatch(el, title, marks) {
         if (!needsTrim(el)) return;
         var idx = Object.keys(marks).map(Number).sort(function (a, b) { return a - b; });
@@ -1467,7 +1490,7 @@
             box.dataset.cols = String(Math.min(byCat.length, 3));
             box.classList.add('xp-split-on');
             Array.prototype.forEach.call(box.querySelectorAll('.xp-row-title'), function (te) {
-                if (te._trim) trimToMatch(te, te._trim.title, te._trim.marks);
+                if (te._trim) fitTitle(te, te._trim.title, te._trim.marks);
             });
             active = -1;     // nothing is highlighted until the mouse hovers or an arrow key is pressed
         }
