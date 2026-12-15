@@ -1350,7 +1350,7 @@ function renderWelcomeTitle() {
   const h = $("welcome-title"), L = EXAM.title.split(/\s*[\r\n]+\s*/).filter(Boolean);
   const parts = L.length > 3 ? [L[0], L[1], L.slice(2).join(" \u00b7 ")] : L;
   h.textContent = "";
-  parts.forEach((t, i) => { const s = document.createElement("span"); s.className = "wt wt-" + (i + 1); s.textContent = t; h.appendChild(s); });
+  parts.forEach((t, i) => { const s = document.createElement("span"); s.className = "wt wt-" + (i + 1); s.textContent = i === 1 ? "\u201c" + t + "\u201d" : t; h.appendChild(s); });
   fitWelcomeTitle();
 }
 function fitWelcomeTitle() {
