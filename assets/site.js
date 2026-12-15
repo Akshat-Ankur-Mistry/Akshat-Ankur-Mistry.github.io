@@ -966,17 +966,20 @@
         return frag;
     }
 
-    // A result title is clamped to two lines. Only when that cut-off hides the matched text, show the
-    // start of the title, then "...", then the match with a few words either side (and "..." again if
-    // the title goes on). Titles whose match is already visible are left whole.
-    function matchHidden(el) {
-        if (el.scrollHeight <= el.clientHeight + 1) return false;
-        var bottom = el.getBoundingClientRect().bottom, ms = el.querySelectorAll('mark');
-        for (var i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().top >= bottom - 2) return true;
+    // A result title is clamped to two lines. When it overflows that AND the match is not on its
+    // first line, show the start of the title, then "...", then the match with a few words either side
+    // (and "..." again if the title goes on). A title that fits, or whose match is on the first line
+    // (the usual case: the key is near the start), is left whole.
+    function isClamped(el) { return el.scrollHeight > el.clientHeight + 1; }
+    function needsTrim(el) {
+        if (!isClamped(el)) return false;
+        var lh = parseFloat(getComputedStyle(el).lineHeight) || (parseFloat(getComputedStyle(el).fontSize) * 1.3);
+        var top = el.getBoundingClientRect().top, ms = el.querySelectorAll('mark');
+        for (var i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().top > top + lh * 0.9) return true;   // not on line 1
         return false;
     }
     function trimToMatch(el, title, marks) {
-        if (!matchHidden(el)) return;
+        if (!needsTrim(el)) return;
         var idx = Object.keys(marks).map(Number).sort(function (a, b) { return a - b; });
         if (!idx.length) return;
         var first = idx[0], last = idx[idx.length - 1], n = title.length;
@@ -999,7 +1002,7 @@
             if (we < n) frag.appendChild(document.createTextNode(' \u2026'));
             el.innerHTML = '';
             el.appendChild(frag);
-            return !matchHidden(el);                                  // fits now: stop; otherwise try a tighter window
+            return !isClamped(el);                                    // fits now: stop; otherwise try a tighter window
         });
     }
 
@@ -1468,6 +1471,13 @@
             });
             active = -1;     // nothing is highlighted until the mouse hovers or an arrow key is pressed
         }
+
+        var resizeTimer;
+        window.addEventListener('resize', function () {
+            if (!searching || !input.value.trim()) return;
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () { render(input.value); }, 150);
+        });
 
         openBtn.addEventListener('click', openSearch);
         wrap.addEventListener('click', openSearch);
