@@ -966,22 +966,37 @@
         return frag;
     }
 
-    // A result title is clamped to two lines. When it overflows that AND the match is not on its
-    // first line, show the start of the title, then "...", then the match with a few words either side
-    // (and "..." again if the title goes on). A title that fits, or whose match is on the first line
-    // (the usual case: the key is near the start), is left whole.
-    function isClamped(el) { return el.scrollHeight > el.clientHeight + 1; }
-    function needsTrim(el) {
-        if (!isClamped(el)) return false;
-        var lh = parseFloat(getComputedStyle(el).lineHeight) || (parseFloat(getComputedStyle(el).fontSize) * 1.3);
-        var top = el.getBoundingClientRect().top, ms = el.querySelectorAll('mark');
-        for (var i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().top > top + lh * 0.9) return true;   // not on line 1
-        return false;
+    // Every search result is ONE line. When a title is wider than its tile it is shortened in code:
+    //  - the match is in the visible start (e.g. "aif-c01"): keep the start, cut the end with " ..."
+    //  - the match sits further in: start of the title, " ... ", the match with a few words either
+    //    side, and " ..." again if the title goes on.
+    // (the full title stays in the link's tooltip)
+    function isClamped(el) { return el.scrollWidth > el.clientWidth + 1; }
+    // is the first match already cut off by the tile edge? (then the "start ... match ..." layout is needed)
+    function matchCut(el) {
+        var right = el.getBoundingClientRect().right - 14, m = el.querySelector('mark');   // room for " ..."
+        return !!m && m.getBoundingClientRect().right > right;
     }
-    // Last step for a title that still overflows (match on the first line, e.g. a search for its start):
-    // keep the beginning and cut the end at a word with " ..." so it fits the two lines exactly.
-    function trimEnd(el, title, marks) {
-        function put(k) {
+    // how many characters of the (untrimmed) title must stay so that every currently visible match survives
+    function keepUpTo(el) {
+        var right = el.getBoundingClientRect().right - 14, keep = 0, off = 0;
+        for (var n = el.firstChild; n; n = n.nextSibling) {
+            var len = n.textContent.length;
+            if (n.nodeName === 'MARK' && n.getBoundingClientRect().right <= right) keep = off + len;
+            off += len;
+        }
+        return keep;
+    }
+    function put(el, parts) {          // parts: [from, to] ranges of the title, joined by " ... "
+        var frag = document.createDocumentFragment();
+        parts.forEach(function (p, i) {
+            if (i) frag.appendChild(document.createTextNode(' \u2026 '));
+            frag.appendChild(markedTitle(p.title, p.marks, p.from, p.to));
+        });
+        return frag;
+    }
+    function trimEnd(el, title, marks, keep) {
+        function show(k) {
             el.innerHTML = '';
             el.appendChild(markedTitle(title, marks, 0, k));
             el.appendChild(document.createTextNode(' \u2026'));
@@ -989,44 +1004,50 @@
         var lo = 1, hi = title.length - 1, best = 1;
         while (lo <= hi) {
             var mid = (lo + hi) >> 1;
-            put(mid);
+            show(mid);
             if (!isClamped(el)) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
         }
         var sp = title.lastIndexOf(' ', best);
-        if (sp > 8) best = sp;
-        put(best);
+        if (sp > 6 && sp >= (keep || 0)) best = sp;       // cut between words, unless that would drop a visible match
+        show(best);
+    }
+    function trimToMatch(el, title, marks) {
+        var idx = Object.keys(marks).map(Number).sort(function (a, b) { return a - b; });
+        if (!idx.length) return trimEnd(el, title, marks);
+        var first = idx[0], last = idx[idx.length - 1], n = title.length;
+        function wordStart(i) { while (i > 0 && title.charAt(i - 1) !== ' ') i--; return i; }
+        function wordEnd(i) { while (i < n && title.charAt(i) !== ' ') i++; return i; }
+        var lim = Math.min(last, first + 30);                        // very spread-out matches: keep the first stretch
+        // start length and context (characters) either side, loosest first, tightening until it fits one line;
+        // every cut falls between words
+        [[22, 16], [16, 10], [12, 6], [8, 3], [0, 3], [0, 0]].some(function (cfg) {
+            var headLen = cfg[0], ctx = cfg[1];
+            var ws = Math.max(0, first - ctx);
+            if (ws > 0 && title.charAt(ws - 1) !== ' ') { var sp = title.indexOf(' ', ws); ws = (sp >= 0 && sp + 1 <= wordStart(first)) ? sp + 1 : wordStart(first); }
+            var we = Math.min(n, lim + 1 + ctx);
+            if (we < n && title.charAt(we) !== ' ') { var sb = title.lastIndexOf(' ', we); we = sb >= wordEnd(lim) ? sb : wordEnd(lim); }
+            var headEnd = headLen ? title.lastIndexOf(' ', headLen) : 0;
+            var parts = [];
+            if (headEnd >= 3 && ws > headEnd + 3) {
+                parts.push({ title: title, marks: marks, from: 0, to: headEnd });
+                parts.push({ title: title, marks: marks, from: ws, to: we });
+            } else if (headLen && ws <= headEnd + 3) {
+                parts.push({ title: title, marks: marks, from: 0, to: we });
+            } else {
+                parts.push({ title: title, marks: marks, from: ws, to: we });
+            }
+            var frag = put(el, parts);
+            el.innerHTML = '';
+            if (parts[0].from > 0) el.appendChild(document.createTextNode('\u2026 '));
+            el.appendChild(frag);
+            if (we < n) el.appendChild(document.createTextNode(' \u2026'));
+            return !isClamped(el);
+        });
     }
     function fitTitle(el, title, marks) {
         if (!isClamped(el)) return;
-        if (needsTrim(el)) trimToMatch(el, title, marks);       // match further in: start ... match ...
-        if (isClamped(el)) trimEnd(el, title, marks);           // still too long: start of the title ...
-    }
-    function trimToMatch(el, title, marks) {
-        if (!needsTrim(el)) return;
-        var idx = Object.keys(marks).map(Number).sort(function (a, b) { return a - b; });
-        if (!idx.length) return;
-        var first = idx[0], last = idx[idx.length - 1], n = title.length;
-        var headEnd = title.indexOf(' ', 14);
-        if (headEnd < 0 || headEnd > 24) headEnd = Math.min(20, n);
-        [18, 8, 0].some(function (ctx) {
-            var ws = Math.max(0, first - ctx);
-            if (ws > 0 && title.charAt(ws - 1) !== ' ') { var sp = title.indexOf(' ', ws); ws = (sp >= 0 && sp < first) ? sp + 1 : first; }
-            var lim = Math.min(last, first + 40);                    // very spread-out matches: keep the first stretch
-            var we = Math.min(n, lim + 1 + ctx);
-            if (we < n && title.charAt(we) !== ' ') { var sb = title.lastIndexOf(' ', we); we = sb > lim ? sb : Math.min(n, lim + 1); }
-            var frag = document.createDocumentFragment();
-            if (ws <= headEnd + 3) {
-                frag.appendChild(markedTitle(title, marks, 0, we));
-            } else {
-                frag.appendChild(markedTitle(title, marks, 0, headEnd));
-                frag.appendChild(document.createTextNode(' \u2026 '));
-                frag.appendChild(markedTitle(title, marks, ws, we));
-            }
-            if (we < n) frag.appendChild(document.createTextNode(' \u2026'));
-            el.innerHTML = '';
-            el.appendChild(frag);
-            return !isClamped(el);                                    // fits now: stop; otherwise try a tighter window
-        });
+        if (matchCut(el)) { trimToMatch(el, title, marks); return; }      // match is hidden: start ... match ...
+        trimEnd(el, title, marks, keepUpTo(el));                          // match in view: just cut the overflowing end
     }
 
     var ARROW_UP_RIGHT = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" ' +
@@ -1444,6 +1465,7 @@
                         closeSearch();
                         openCategory(f.cat, undefined, f.group.title);
                     });
+                    a.title = 'Sub-category: \u201c' + f.group.title + '\u201d';
                     t.appendChild(document.createTextNode('Sub-category: '));
                     t.appendChild(el('em', 'xp-row-sub', '\u201c' + f.group.title + '\u201d'));
                 } else {
@@ -1499,7 +1521,11 @@
         window.addEventListener('resize', function () {
             if (!searching || !input.value.trim()) return;
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(function () { render(input.value); }, 150);
+            resizeTimer = setTimeout(function () {
+                var tops = Array.prototype.map.call(box.querySelectorAll('.xp-tile-body'), function (b) { return b.scrollTop; });
+                render(input.value);
+                Array.prototype.forEach.call(box.querySelectorAll('.xp-tile-body'), function (b, i) { if (tops[i]) b.scrollTop = tops[i]; });
+            }, 150);
         });
 
         openBtn.addEventListener('click', openSearch);

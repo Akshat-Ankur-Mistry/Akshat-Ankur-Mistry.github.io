@@ -2925,3 +2925,12 @@ body.explore.is-searching .xp-results.xp-split-on[data-cols="3"] {
     font-variant-numeric: tabular-nums;
     color: #6f6c66;
 }
+
+/* one line per result; titles wider than the tile are shortened in code (see fitTitle) */
+.xp-tile-body .xp-row-title {
+    display: block;
+    -webkit-line-clamp: unset;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
