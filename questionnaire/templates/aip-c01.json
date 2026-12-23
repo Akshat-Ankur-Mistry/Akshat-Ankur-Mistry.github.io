@@ -2,7 +2,7 @@
  "exam": {
   "id": "aip-c01",
   "title": "AIP-C01\nAWS Certified Generative AI Developer\nProfessional",
-  "about": "AWS AIP-C01 practice set: 611 questions. Answer one at a time in Focus, or review everything in List.",
+  "about": "AWS AIP-C01 practice set: 626 questions. Answer one at a time in Focus, or review everything in List.",
   "blurb": "By Amazon Web Services (AWS)",
   "llmTagTooltip": "An LLM helped with this question: it identified the correct option, or wrote the whole question"
  },
@@ -249,6 +249,20 @@
     1
    ],
    "explanation": "B is correct. OpenSearch Serverless with a vector search collection is serverless, scales automatically, supports metadata filtering and integrates natively with Bedrock Knowledge Bases. RDS PostgreSQL with pgvector needs provisioned instances, while DynamoDB and ElastiCache for Redis are not the serverless vector-with-filter option the question asks for."
+  },
+  {
+   "question": "A development team updates an existing Amazon Bedrock Knowledge Base from Amazon Titan Text Embeddings G1 (1536 dimensions) to Amazon Titan Text Embeddings V2 configured with 512 dimensions to reduce storage costs. Immediately after updating the ingestion pipeline, incremental document sync jobs begin failing with vector index dimension mismatch exceptions in Amazon OpenSearch Serverless. What must the team do to resolve this failure and ensure accurate semantic retrieval?",
+   "hint": "Bedrock Knowledge Bases, D1: Vector stores",
+   "options": [
+    "Enable automatic zero-padding in the Bedrock Knowledge Base ingestion pipeline to append 1,024 zeros to every 512-dimensional vector.",
+    "Create a new OpenSearch Serverless vector index configured for 512 dimensions and perform a full re-ingestion of all source documents using the new embedding model configuration.",
+    "Configure OpenSearch Serverless to dynamically truncate existing 1536-dimensional vectors down to 512 dimensions at query time.",
+    "Switch the distance metric from Cosine to Inner Product on the existing 1536-dimensional index so it accepts variable-length arrays."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Vector indexes enforce a fixed dimensionality at creation time, and vectors from different models or dimensions live in incompatible latent spaces—requiring a new index and full re-ingestion.\nWhy others are wrong:\nA — Zero-padding vectors from different embedding models produces incompatible vector spaces and corrupts similarity scoring.\nC — OpenSearch cannot dynamically truncate stored vectors from one model to match another model's latent space at query time.\nD — Changing the distance metric does not bypass strict vector dimension validation on k-NN index fields."
   },
   {
    "question": "An ecommerce company is developing a generative AI (GenAI) solution that uses Amazon Bedrock with Anthropic Claude to recommend products to customers. Customers report that some of the recommended products are not available for sale on the website or are not relevant to the customer. Customers also report that the solutions takes a long time to generate some recommendations. The company investigates the issues and finds that most interactions between customers and the product recommendation solution are unique. The company confirms that the solutions recommends products that are not in the company's product catalog. The company must resolve these issues. Which solution will meet this requirement?",
@@ -4706,6 +4720,62 @@
    "explanation": "B is correct. Query latency that drifts up over weeks points to index and performance maintenance, and answers citing deleted documents point to the store being out of sync with the source. Operational management of the vector store (monitoring, index maintenance and validating data against the source) covers both. Adding documents, a larger answering model or a higher temperature do not fix index health or stale data."
   },
   {
+   "question": "An AWS architecture team is building a multi-tenant SaaS RAG platform supporting 150 enterprise organizations, each maintaining a separate vector index of approximately 400,000 documents. Storing uncompressed float32 1024-dimensional vectors for all 60 million vectors on Amazon OpenSearch Service is creating high recurring memory and storage infrastructure bills. Which architectural pattern minimizes infrastructure cost while maintaining multi-tenant isolation and acceptable query responsiveness?",
+   "hint": "OpenSearch, D1: Vector stores",
+   "options": [
+    "Use Amazon Titan Text Embeddings V2 with flexible output dimensions (e.g., 256 or 512 dimensions) combined with OpenSearch native scalar or product quantization to shrink per-vector RAM footprint.",
+    "Store all 60 million vectors as serialized binary strings inside Amazon DynamoDB and compute dot products in Python inside AWS Lambda.",
+    "Drop 85% of vector embeddings randomly from each tenant index and rely on foundation model extrapolation to answer missing document queries.",
+    "Offload all vector indexes to Amazon S3 Glacier Flexible Retrieval and trigger batch rehydration jobs per query."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Reducing dimension size via flexible output dimensions (e.g., 1024 down to 256/512) alongside native OpenSearch quantization (SQ8/IVF-PQ) scales down RAM and disk footprint significantly while keeping multi-tenant query performance high.\nWhy others are wrong:\nB — DynamoDB is not a vector database engine, and computing dot products in Python Lambda across 60 million vectors introduces massive latency and cost.\nC — Randomly dropping vectors degrades RAG factual recall and increases hallucination rates.\nD — S3 Glacier has multi-hour retrieval latencies and is unsuitable for interactive RAG applications."
+  },
+  {
+   "question": "An organization is indexing 50 million customer support articles into Amazon OpenSearch Service using 1024-dimensional embeddings. The team wants to achieve the maximum possible RAM reduction (up to 32x compression compared to float32) while using an oversampling and rescoring strategy against full-precision vectors stored on disk to recover recall accuracy. Which OpenSearch Service k-NN feature meets this requirement?",
+   "hint": "OpenSearch, D1: Vector stores",
+   "options": [
+    "Switching from HNSW to an unquantized flat exact-search index stored in JVM heap memory.",
+    "Enabling GZIP compression on the OpenSearch HTTP transport layer for all _search API requests.",
+    "Configuring binary quantization (1-bit per dimension) with disk-based vector storage and rescoring top candidates using full-precision vectors.",
+    "Increasing the number of primary shards from 5 to 50 without changing the vector data type."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Binary quantization compresses 32-bit floats into 1-bit representations (32x memory reduction), and OpenSearch's disk-based vector engine oversamples candidates in memory before rescoring with full-precision vectors from disk.\nWhy others are wrong:\nA — An unquantized exact-search index in JVM heap consumes maximum RAM and does not provide 32x compression.\nB — HTTP transport compression only compresses network payloads over the wire, not the in-memory vector index.\nD — Adding more shards distributes data across nodes but does not reduce the total RAM required to hold 50 million float32 vectors."
+  },
+  {
+   "question": "An engineer configures Amazon Titan Text Embeddings V2 with normalize: true and stores the resulting 512-dimensional vectors in Amazon OpenSearch Service. To minimize CPU cycles during high-throughput similarity searches, the engineer wants to select the fastest mathematically equivalent distance metric to Cosine similarity for unit-normalized vectors. Which distance metric should the engineer configure on the OpenSearch knn_vector field?",
+   "hint": "OpenSearch, D1: Vector stores",
+   "options": [
+    "Inner Product (innerproduct)",
+    "Levenshtein Edit Distance",
+    "Hamming Distance on float32 arrays",
+    "Manhattan (L1) Distance"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. When vectors are L2-normalized to unit length (magnitude = 1), Inner Product (dot product) is mathematically monotonic with Cosine similarity and avoids redundant magnitude division calculations at query time.\nWhy others are wrong:\nB — Levenshtein distance measures character edits between strings, not numerical vector similarity.\nC — Hamming distance counts differing bit positions and is used for binary vectors, not float32 vectors.\nD — L1 distance sums absolute coordinate differences and is not mathematically equivalent to Cosine similarity on unit vectors."
+  },
+  {
+   "question": "An architect is sizing an Amazon OpenSearch Service cluster for 10 million vectors using 512-dimensional float32 embeddings with an HNSW index (m = 16). Approximately how much raw memory is required just to store the uncompressed vector data and HNSW graph overhead before accounting for OS and JVM buffers?",
+   "hint": "OpenSearch, D1: Vector stores",
+   "options": [
+    "Roughly 200 MB",
+    "Roughly 21 to 23 GB (calculated as 1.1 * (4 * dimension + 8 * m) * num_vectors)",
+    "Roughly 512 GB",
+    "Roughly 2.5 TB"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Using AWS's OpenSearch k-NN sizing formula 1.1 * (4 * 512 + 8 * 16) * 10,000,000 gives 1.1 * (2048 + 128) * 10M ≈ 23.9 GB (around 20.5 GB raw vector data + ~1.3–3.4 GB HNSW graph links and overhead).\nWhy others are wrong:\nA — 10 million vectors × 512 dimensions × 4 bytes already exceeds 20 GB before graph overhead.\nC — 512 GB overestimates the footprint by more than 20x.\nD — 2.5 TB is two orders of magnitude higher than the actual memory footprint."
+  },
+  {
    "question": "A medical company is building a generative AI (GenAI) application that uses RAG to provide evidence-based medical information. The application uses Amazon OpenSearch Service to retrieve vector embeddings. Users report that searches frequently miss results that contain exact medical terms and acronyms and return too many semantically similar but irrelevant documents. The company needs to improve retrieval quality and maintain low end user latency, even as the document collection grows to millions of documents. Which solution will meet these requirements with the LEAST operational overhead?",
    "hint": "OpenSearch, D1: Retrieval",
    "options": [
@@ -4760,6 +4830,48 @@
     1
    ],
    "explanation": "B is correct. A hybrid OpenSearch search combines vector search (semantic relationships between concepts) with keyword search (exact terminology and citations), and a Bedrock reranker model orders the results for precision, all with low latency.\nWhy others are wrong:\nA — A default Knowledge Base vector search with query expansion is weaker for exact citations and gives no reranking, so precision falls short.\nC — Kendra query suggestions help users type queries; they do not improve retrieval, and post-processing results with an FM adds latency and cost.\nD — Also workable in principle, but custom Lambda merging with keyword filters stored in RDS is bespoke plumbing to build and maintain, slows queries, and lacks a reranker, so it fails the fast and precise requirement."
+  },
+  {
+   "question": "During peak traffic events, a production RAG application built on Amazon OpenSearch Service experiences P99 search latencies exceeding 750ms. The system uses 1024-dimensional dense vectors with an HNSW graph (m=16, ef_construction=128). Profiling shows that distance calculations over high-dimensional vectors during approximate nearest neighbor (k-NN) traversal are the primary bottleneck. Which configuration change provides the best balance of reducing P99 latency while preserving acceptable recall?",
+   "hint": "OpenSearch, D1: Retrieval",
+   "options": [
+    "Disable approximate k-NN search and enforce exact brute-force script_score similarity calculations across all 12 million documents on every incoming query.",
+    "Re-index all documents using 2048-dimensional embeddings generated from an external fine-tuned model to make the vector space more orthogonal.",
+    "Offload all vector storage to Amazon S3 Standard-Infrequent Access and fetch vectors into AWS Lambda memory at runtime.",
+    "Tune the ef_search parameter downward on k-NN queries and/or utilize Amazon Titan Text Embeddings V2 with smaller flexible dimensions (e.g., 512 dimensions)."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. Lowering ef_search reduces the size of the dynamic candidate list visited during graph traversal (trading slight recall for lower latency), while smaller vector dimensions speed up inner product/cosine computations.\nWhy others are wrong:\nA — Brute-force script_score calculation increases CPU load and drastically degrades P99 latency at scale.\nB — Higher-dimensional vectors increase the computational cost per distance calculation and worsen search latency.\nC — Fetching vectors from S3 into Lambda on every query introduces massive network I/O and latency."
+  },
+  {
+   "question": "A legal compliance RAG application on Amazon OpenSearch Service relies solely on dense vector search (1024-dimensional embeddings). Users report that searches frequently miss exact regulatory statute codes, specific case docket numbers, and acronyms, while returning semantically similar but legally distinct sections. Why does transitioning to a hybrid search architecture resolve this issue without requiring an increase in vector dimensions?",
+   "hint": "OpenSearch, D1: Retrieval",
+   "options": [
+    "Hybrid search automatically converts 1024-dimensional dense vectors into 2048-dimensional sparse vectors during execution.",
+    "Sparse lexical search (such as BM25) indexes exact token sequences and alphanumeric codes that are otherwise smoothed out or averaged over in dense semantic vector representations, and combining them with k-NN captures both exact matches and context.",
+    "Lexical BM25 indexing requires 16-bit binary quantization of vectors to operate on OpenSearch data shards.",
+    "Dense embeddings cannot handle documents longer than 128 tokens, requiring relational SQL LIKE queries for all text retrieval."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Dense embeddings excel at semantic conceptual similarity but can dilute rare or exact alphanumeric tokens (part numbers, statutes, acronyms). Hybrid search (BM25 + k-NN) bridges this gap.\nWhy others are wrong:\nA — Hybrid search does not alter or scale vector dimensions; it combines dense vector similarity scores with sparse lexical keyword scores.\nC — BM25 operates on inverted frequency tables of terms, completely independent of vector quantization schemes.\nD — Dense embeddings handle multi-token chunks through semantic representations; the issue is lexical precision on exact alphanumeric codes."
+  },
+  {
+   "question": "A financial RAG system retrieves the top 50 candidate chunks using fast 256-dimensional vectors in Amazon OpenSearch Service. However, the top 3 chunks passed to the LLM often rank slightly out of order compared to nuanced user intent. Increasing vector dimensions to 1024 improves ranking slightly but exceeds the team's memory budget. Which architectural addition improves top-k ranking precision while keeping the vector index at 256 dimensions?",
+   "hint": "OpenSearch, D1: Retrieval",
+   "options": [
+    "Add a second-stage reranking step (such as Amazon Bedrock Rerank API or Cohere Rerank) to score the top 50 retrieved candidates against the user query before passing the top 5 to the generator LLM.",
+    "Increase ef_search to 50,000 on the 256-dimensional index so the HNSW graph visits every document in the database.",
+    "Duplicate every 256-dimensional vector four times in the OpenSearch index to simulate a 1024-dimensional search.",
+    "Switch the generator LLM's temperature parameter from 0.0 to 1.0 so it ignores irrelevant retrieved chunks."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Two-stage retrieval pairs fast, low-memory 256-dimensional bi-encoder search for broad recall with a cross-encoder reranker on a small candidate set (e.g., top 50) for high precision.\nWhy others are wrong:\nB — Setting ef_search to 50,000 degrades search latency without overcoming the semantic ceiling of a 256-dimensional bi-encoder.\nC — Duplicating documents in the index simply returns duplicate hits and wastes storage without adding semantic precision.\nD — Raising temperature increases output randomness and hallucination risk rather than improving retrieval ranking."
   },
   {
    "question": "A company uses Amazon Bedrock to develop an AI assistant to provide customer support. Analysis shows that 40% of customer queries use varied phrasing or wording to ask the same questions. The company wants a solution to reduce redundant model calls. The solution must ensure that semantically equivalent questions receive consistent answers. The solution must ensure low latency. Which solution will meet these requirements?",
@@ -5160,6 +5272,20 @@
    "explanation": "D is correct. S3 vector buckets with vector indexes are fully managed, so the team no longer handles scaling, backups or patching, and pricing is pay-per-use for storage and queries, so near-zero nighttime activity costs almost nothing. For a recommendation workload with a large, spiky-but-modest query rate, this is the MOST cost-effective and lowest-management option.\nWhy others are wrong:\nA — Also managed, but OpenSearch Serverless bills a minimum number of OCUs continuously, so it cannot fall to near-zero cost off-peak; it is better when sustained high QPS and low latency are needed.\nB — Keeps the self-managed database, so scaling, backups, patching and monitoring stay with the team, and stopping and restarting tasks risks data and warm-up problems; it fails the reduce-management-burden requirement.\nC — Managed and can scale down, but a PostgreSQL/Aurora cluster still bills a capacity floor and storage, and 150 million embeddings is a heavy load for pgvector; it is costlier than pay-per-request S3 Vectors."
   },
   {
+   "question": "An enterprise archives 200 million historical compliance records with 512-dimensional embeddings. The RAG application runs infrequent audit queries (roughly 50 queries per hour) and can tolerate sub-second to 1-second query latency, but the team must minimize continuous 24/7 compute and RAM costs. Which AWS storage architecture is most cost-effective for this workload?",
+   "hint": "S3, D1: Vector stores",
+   "options": [
+    "Provisioning a multi-node memory-optimized Amazon OpenSearch Service cluster with r7g.16xlarge instances holding all 200 million float32 vectors in RAM.",
+    "Storing the embeddings natively in Amazon S3 Vectors, leveraging serverless object-based vector indexing without paying for idle 24/7 cluster RAM.",
+    "Storing the vectors in Amazon ElastiCache for Redis with Multi-AZ replication enabled across three availability zones.",
+    "Writing the vectors to Amazon Kinesis Data Streams with a 365-day retention period and scanning shards per query."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Amazon S3 Vectors provides cost-optimized, durable vector storage and sub-second similarity search directly on S3 without requiring continuously provisioned in-memory compute nodes.\nWhy others are wrong:\nA — Keeping 200 million float32 vectors in 24/7 r7g.16xlarge RAM is prohibitively expensive for low-QPS audit workloads.\nC — Storing 200 million vectors in in-memory ElastiCache clusters incurs high continuous RAM costs.\nD — Kinesis Data Streams is a streaming ingestion service, not a vector search database."
+  },
+  {
    "question": "A document service must summarize 50,000 independent files overnight. It has no interactive user waiting for individual results. The selected Bedrock model supports batch inference for the required plain-text task. Which integration best fits this processing pattern?",
    "hint": "S3, D2: FM API integration",
    "options": [
@@ -5514,6 +5640,20 @@
    "explanation": "D is correct. Titan Embeddings on Bedrock is fully managed (no model hosting), and Aurora PostgreSQL Serverless with pgvector provides vector similarity plus metadata filtering with minimal administration, which is enough for under 1 million files.\nWhy others are wrong:\nA — Also workable, but a provisioned OpenSearch Service domain with the neural plugin requires domain sizing, scaling and maintenance, so it has more operational overhead.\nB — Comprehend topic extraction gives topic labels, not semantic similarity between abstracts.\nC — Hosting a sentence-transformer on SageMaker adds endpoint management and cost compared with the managed Titan API."
   },
   {
+   "question": "A solutions architect is designing a Retrieval-Augmented Generation (RAG) pipeline on AWS indexing 12 million technical documents. The team uses Amazon Titan Text Embeddings V2 and stores the embeddings in Amazon OpenSearch Service with an HNSW graph index. Due to node memory constraints, the resident set size of the OpenSearch cluster is exceeding available RAM. The business requires retaining high semantic precision while fitting the index comfortably inside lower-cost instance types without migrating to a different embedding model. Which architectural decision best resolves this memory constraint?",
+   "hint": "Titan, D1: Vector stores",
+   "options": [
+    "Execute Principal Component Analysis (PCA) dynamically inside an AWS Lambda function on retrieved 1024-dimensional vectors prior to passing them to the Foundation Model.",
+    "Switch the distance metric in OpenSearch from Cosine similarity to Euclidean (L2) distance across all stored 1024-dimensional float32 vectors.",
+    "Configure Amazon Titan Text Embeddings V2 with flexible output dimensions (such as truncating from 1024 to 512 or 256 dimensions) during the ingestion and embedding generation phase.",
+    "Migrate the index from float32 to float64 precision storage in OpenSearch to allow the HNSW graph to compact its internal memory pointers."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Amazon Titan Text Embeddings V2 supports flexible output dimensions (1024, 512, 256), allowing developers to trade a negligible amount of semantic nuance for up to 4x lower storage and memory usage in vector stores.\nWhy others are wrong:\nA — PCA applied post-retrieval in Lambda does not reduce the storage or memory footprint of the vectors stored inside the OpenSearch index.\nB — Changing the distance metric alters how similarity scores are computed mathematically, but it does not compress vector dimensionality or reduce RAM/storage consumption.\nD — Upcasting or storing vectors in float64 doubles (or worsens) the memory footprint per vector rather than reducing it."
+  },
+  {
    "question": "A machine learning engineer is selecting an embedding model for a multilingual knowledge base that will store documents in English, French, and Japanese. The embeddings will be stored in Amazon OpenSearch Serverless. Which embedding model is the best choice?",
    "hint": "Titan, D1: Retrieval",
    "options": [
@@ -5614,6 +5754,34 @@
    "explanation": "A and B are correct. Retrieval quality measured on the team's own documents and questions is the real test of fit, and vector dimension determines storage size and search cost and therefore affects scale and budget.\nWhy others are wrong:\nC — Console color scheme has no bearing on embedding quality.\nD — Release date is not a quality or fit criterion.\nE — Temperature belongs to the answering model, not the embedding model."
   },
   {
+   "question": "A team using Amazon Titan Text Embeddings V2 generates 1024-dimensional normalized vectors during an offline batch job. Downstream, two different applications consume these embeddings: an ultra-low-latency autocomplete service that requires 256-dimensional vectors, and a deep-research RAG service that requires 1024-dimensional vectors. How can the team serve both applications without invoking the Bedrock InvokeModel API twice per document?",
+   "hint": "Titan, D1: Retrieval",
+   "options": [
+    "Pass the 1024-dimensional vectors through an Amazon Comprehend entity extraction endpoint to strip out 768 dimensions.",
+    "Slice the first 256 elements of the 1024-dimensional vector and re-normalize the resulting 256-dimensional vector using L2 normalization.",
+    "Average every four consecutive floating-point values in the 1024-dimensional array to produce a 256-dimensional array.",
+    "Keep the last 256 dimensions of the array and discard the first 768 dimensions without normalization."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Titan Text Embeddings V2 is trained using Matryoshka Representation Learning (MRL), meaning the most important semantic information is packed into the leading dimensions—allowing slicing to 256/512 followed by L2 normalization.\nWhy others are wrong:\nA — Amazon Comprehend is an NLP service for entity/sentiment analysis and does not perform vector truncation.\nC — Averaging adjacent vector coordinates destroys the learned orthogonal semantic features of the embedding space.\nD — Matryoshka embeddings front-load coarse semantic information into the earliest dimensions, not the trailing dimensions."
+  },
+  {
+   "question": "A media company wants users to search a catalog of 2 million product photos using either natural language text descriptions or an uploaded reference image within a single vector index. How should the architect design the embedding pipeline on Amazon Bedrock?",
+   "hint": "Titan, D1: Retrieval",
+   "options": [
+    "Embed images with a vision model at 1024 dimensions and embed text queries with a text-only model at 1024 dimensions, then store both in the same index.",
+    "Use Amazon Titan Multimodal Embeddings G1 with a consistent output dimension setting (e.g., 1024, 384, or 256) for both image ingestion and text/image search queries so both modalities map into the same shared latent space.",
+    "Convert every image into a Base64 string and pass the raw Base64 text into Amazon Titan Text Embeddings V2.",
+    "Store text embeddings in 512 dimensions and image embeddings in 1024 dimensions within the same OpenSearch knn_vector field."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Amazon Titan Multimodal Embeddings G1 projects both images and text into a single aligned latent space with configurable dimensions (1024, 384, or 256).\nWhy others are wrong:\nA — Even if two separate models output 1024 dimensions, their latent vector spaces are completely unaligned, making cross-modal similarity meaningless.\nC — Passing raw Base64 encoded bytes into a text tokenizer produces meaningless tokens and fails to capture visual features.\nD — A single knn_vector field requires uniform dimensionality and aligned vector spaces across all indexed documents."
+  },
+  {
    "question": "A company needs a pgvector index for 500,000 documents requiring the best balance of recall accuracy and query speed. Which index type should they choose?",
    "hint": "Aurora, D1: Vector stores",
    "options": [
@@ -5668,6 +5836,20 @@
     0
    ],
    "explanation": "A is correct. The pgvector extension in Aurora PostgreSQL adds a vector type and similarity search to the existing database, so no extra database is needed. A graph database is the wrong tool, scanning vectors stored as text in S3 is inefficient, and putting embeddings in the system prompt does not scale and is not retrieval."
+  },
+  {
+   "question": "An enterprise application stores 8 million 1024-dimensional embeddings inside Amazon Aurora PostgreSQL using the pgvector extension. As the dataset scales, database memory pressure increases, and query latency degrades. The engineering team needs to reduce memory consumption of the vector index while maintaining at least 94% recall accuracy. What is the most effective optimization technique to implement?",
+   "hint": "Aurora, D1: Vector stores",
+   "options": [
+    "Implement scalar quantization (such as half-precision halfvec or product/scalar quantization indexing options) or migrate high-density vector workloads to OpenSearch Service with native scalar quantization (SQ8) support.",
+    "Increase the PostgreSQL shared_buffers parameter and scale up max_connections to allow Aurora to cache uncompressed vectors in buffer pools.",
+    "Serialize all vector arrays into uncompressed JSONB text columns inside standard relational tables.",
+    "Increase the HNSW m and ef_construction parameters in pgvector to force denser neighborhood graphs."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Quantization (such as scalar or binary quantization) maps high-precision float32 values into lower-bit representations (like float8/int8 or binary), drastically cutting RAM and storage overhead with minimal impact on recall.\nWhy others are wrong:\nB — Tuning shared_buffers or max_connections does not compress vector representations or shrink the physical footprint of the HNSW/IVFFlat index structures.\nC — Storing vectors as JSONB text strings increases storage overhead and severely degrades similarity search performance.\nD — Increasing m and ef_construction increases index build time and consumes more RAM per vector."
   },
   {
    "question": "A developer deletes an Aurora Serverless v2 cluster that uses a customer-managed KMS key. What issue arises with automated snapshots?",
@@ -6687,6 +6869,20 @@
    "explanation": "A is correct. The Amazon Bedrock model catalog is where you compare foundation models and see provider-published metadata such as capabilities, supported modalities and Regions, context size and pricing, which is the supported place to start when comparing models. AWS Marketplace (B) lists third-party software, S3 public datasets (C) are data, and the CloudFormation registry (D) lists resource types."
   },
   {
+   "question": "A global e-commerce company is building a single RAG knowledge base that must match customer queries written in Japanese, German, and Spanish against product documentation written primarily in English. The team wants high cross-lingual retrieval accuracy without building separate translation pipelines. Which embedding model configuration on Amazon Bedrock is best suited for this requirement?",
+   "hint": "D1: Model selection",
+   "options": [
+    "Amazon Titan Text Embeddings G1 configured with 256 output dimensions.",
+    "Cohere Embed Multilingual v3 (1024 dimensions) on Amazon Bedrock, which maps semantically equivalent text across 100+ languages into a shared vector space.",
+    "Amazon Titan Image Generator G1 configured to convert text documents into PNG images before embedding.",
+    "Using 64-dimensional binary vectors generated by a custom TF-IDF bag-of-words script."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Cohere Embed Multilingual v3 is specifically trained to align cross-lingual semantics into a unified 1024-dimensional vector space, enabling direct cross-language retrieval.\nWhy others are wrong:\nA — Titan Text Embeddings G1 is primarily optimized for English and does not support flexible 256 output dimensions.\nC — Titan Image Generator creates images from prompts; it is not a cross-lingual text embedding model.\nD — Bag-of-words/TF-IDF relies on exact lexical overlap and fails across different languages without shared vocabulary."
+  },
+  {
    "question": "A custom RAG application uses embedding model A for documents and queries. The team selects model B after an offline evaluation. Both models produce vectors of the same dimensionality, but their embedding spaces were learned independently. The migration must preserve search availability and allow a quick return to the previous configuration. Which deployment plan best meets these requirements?",
    "hint": "D1: Vector stores",
    "options": [
@@ -6769,6 +6965,20 @@
     1
    ],
    "explanation": "B is correct.\nHierarchical chunking with Knowledge Bases retrieves small child chunks for precision but returns larger parent chunks for context, so only relevant sections of a 50-200 page document go into the prompt, avoiding context overflow and truncation while preserving continuity.\nWhy others are wrong:\nA — Linking chunks until the context limit is reached still stuffs the window and does not select relevant content.\nC — Also workable: semantic chunking with RetrieveAndGenerate selects relevant chunks, but retrieved fragments lack parent context, so technical-document answers can be less consistent.\nD — Processing segments independently loses cross-section context and aggregation is brittle."
+  },
+  {
+   "question": "A RAG pipeline indexes 4,000-token engineering manuals into 1024-dimensional embeddings using a single embedding vector per entire manual. Users complain that queries asking about specific troubleshooting steps buried in the middle of a manual return poor retrieval scores. Why does increasing the embedding vector dimension from 1024 to 4096 fail to solve this retrieval problem as effectively as chunking?",
+   "hint": "D1: Retrieval",
+   "options": [
+    "Vector databases cannot index vectors larger than 1024 dimensions under any circumstances.",
+    "A single fixed-size vector averages semantic signals across all 4,000 tokens, diluting specific local facts; splitting documents into smaller, overlapping semantic chunks (e.g., 300–512 tokens) preserves fine-grained context per vector.",
+    "Embedding models automatically ignore all tokens after the first 100 words regardless of the model's context window.",
+    "Increasing dimensions to 4096 automatically converts dense embeddings into exact SQL keyword indexes."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Even high-dimensional vectors suffer from semantic compression loss when forced to represent thousands of tokens at once; proper chunking isolates specific topics into focused vectors.\nWhy others are wrong:\nA — Many vector stores support dimensions above 1024 (such as 1536 or 3072); the limitation is semantic dilution across long text.\nC — Models like Titan Text Embeddings V2 process up to 8,192 tokens, so they do not stop at 100 words, but compressing 4,000 tokens into one vector still dilutes localized details.\nD — Vector dimensionality changes array length, not the underlying dense semantic representation mechanism."
   },
   {
    "question": "A developer is building a legal document analysis application using Amazon Bedrock. The application must extract specific clauses from contracts and explain their implications. The developer notices the model frequently misinterprets complex legal terminology. Which prompt engineering technique would most improve accuracy?",
