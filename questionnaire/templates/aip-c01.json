@@ -928,10 +928,10 @@
     "Prompt the Amazon Bedrock model to summarize each full document in one pass."
    ],
    "answer": [
-    1,
-    2
+    0,
+    1
    ],
-   "explanation": "B and C are correct. RAG with a knowledge base and semantic chunking grounds the summaries in source content and avoids passing the entire document in one pass, which fits the throughput and latency goals. Guardrails can catch ungrounded output as a safety net while keeping latency low.\nWhy others are wrong:\nA — Zero-shot chain-of-thought with explicit fact verification adds many reasoning tokens per summary, which threatens the 3-second limit and does not provide a real ground truth.\nD — Raising temperature makes output more random and increases hallucinations.\nE — Summarizing the full document in a single pass is the current approach that is causing the hallucinations."
+   "explanation": "A and B are correct. RAG with semantic chunking grounds summaries in source passages and keeps each model input small, helping latency and accuracy. Zero-shot CoT with explicit fact checking reduces fabricated details without extra infrastructure.\nWhy others are wrong:\nC — Guardrails cannot detect hallucination by matching patterns; the useful feature is the contextual grounding check, which this option does not describe.\nD — Raising temperature increases randomness and hallucination.\nE — Summarizing the full document in one pass is the current failing approach."
   },
   {
    "question": "A developer is implementing a RAG system using Amazon Bedrock Knowledge Bases with Aurora PostgreSQL and pgvector as the vector store. During testing, the developer notices that relevant documents are sometimes not returned in search results despite being present in the database. Which factors should the developer investigate? (Choose 2)",
@@ -1135,9 +1135,9 @@
     "Configure Amazon Bedrock guardrails to use custom content filters to protect against harmful content. Set the content filters to high. Use word filters to protect against known attack patterns. Configure cross-Region guardrail replication to provide failover capabilities. Store logs in AWS CloudTrail for compliance auditing."
    ],
    "answer": [
-    1
+    0
    ],
-   "explanation": "B is correct. Guardrails content filters at high strength with the prompt attack filter handle injection in the model layer, AWS WAF adds an edge layer for defense in depth, and CloudTrail records API activity for audits.\nWhy others are wrong:\nA — Also plausible, since it uses guardrails, cross-Region guardrail inference and CloudWatch logs for intervention events. It lacks a second independent layer in front of the model, so it falls short of the defense-in-depth requirement.\nC — Comprehend custom classification plus API Gateway validation is custom-built, less effective against sophisticated prompt injection, and omits guardrails.\nD — Word filters only match known patterns, and guardrails do not replicate cross-Region in the way described; CloudTrail alone is thin intervention logging."
+   "explanation": "A is correct.\nContent filters (including the prompt attack filter) at high strength block injection attempts, a guardrail profile gives cross-Region guardrail inference for failover, and CloudWatch Logs with custom metrics records each intervention for audit.\nWhy others are wrong:\nB — AWS WAF does not give cross-Region guardrail failover, and CloudTrail records API calls, not the content of safety interventions.\nC — Comprehend custom classification plus API Gateway is a bespoke build that does not use Bedrock guardrails and has no cross-Region failover.\nD — There is no 'cross-Region guardrail replication' feature, word filters do not stop sophisticated injection, and CloudTrail does not log interventions in detail."
   },
   {
    "question": "A financial services company is deploying a GenAI assistant that uses Amazon Bedrock to answer customer questions about account activity and company policies. The company must comply with responsible AI principles and governance requirements. The solution must meet the following requirements: * Prevent harmful, biased, or non-compliant responses. * Ensure consistent policy enforcement across all model invocations. * Provide traceability and auditability for AI-generated outputs. * Maintain developer productivity without embedding complex safety logic in application code. Which solution will meet these requirements?",
@@ -1810,10 +1810,10 @@
     "Use AWS CloudFormation to create a custom Amazon Bedrock guardrail that has a mask filtering policy. Use stack sets to deploy the guardrail to each account in the organization."
    ],
    "answer": [
-    2,
+    1,
     3
    ],
-   "explanation": "C and D are correct. An SCP can deny model invocation unless a centrally deployed guardrail identifier is specified, and a permissions boundary on each employee role can limit them to approved models (C). A CloudFormation StackSet deploying a guardrail with a block policy to every account makes the topic and proprietary-information control consistent and central (D).\nWhy others are wrong:\nA — A permissions boundary is per-role and is not how guardrail enforcement is set organization-wide; SCP for models plus boundary for guardrails reverses the central pattern.\nB — Also workable in concept (SCPs can require a guardrail and limit models), but it does not deploy the guardrail itself, so on its own it lacks the central guardrail from D.\nE — A mask policy is aimed at PII/sensitive entities; to prevent specific topics and proprietary information in prompts the guardrail needs to block, so D rather than E."
+   "explanation": "B and D are correct.\nAn SCP is the central control: it restricts invocation to approved models and denies calls that lack the required guardrail identifier (condition key bedrock:GuardrailIdentifier). A block-type guardrail deployed to every account with CloudFormation stack sets prevents the specified topics and proprietary information from reaching the model.\nWhy others are wrong:\nA — Permissions boundaries must be created per role, which is not central management.\nC — Same per-role permissions boundary weakness. Also workable: the SCP half is right, but it fails the central-management constraint.\nE — Masking only redacts, while the requirement is to prevent content from being included, which needs block."
   },
   {
    "question": "An insurance company has deployed a Generative AI chatbot using Amazon Bedrock to explain policy details to customers. To comply with strict financial regulations, the solution requires a continuous monitoring and automated remediation system for two specific governance issues:Misuse Remediation: If a specific user triggers the \"Hate Speech\" content filter in Amazon Bedrock Guardrails more than 5 times in a single minute, their access must be automatically and immediately suspended. Bias Monitoring: The system must strictly monitor the model's responses over time to detect if the terminology becomes statistically biased against specific demographics compared to a pre-established \"Golden Set\" baseline. Which combination of mechanisms satisfies these requirements? (Select TWO.)",
@@ -2318,9 +2318,9 @@
    ],
    "answer": [
     1,
-    3
+    2
    ],
-   "explanation": "B and D are correct. Bedrock Agents (B) give built-in ReAct-style multi-step reasoning, function calling with parameter validation against the tool schema, and session state, which minimizes custom orchestration code. Step Functions (D) adds reliable orchestration with retries and a human-approval (callback) stage for low-confidence escalation.\nWhy others are wrong:\nA — S3 objects between steps are slow and awkward for short-term conversational state and add custom code.\nC — Also workable: an MCP server on Lambda with schema validation is a sound way to expose tools, but it is only a tool layer; it does not itself provide ReAct reasoning or state, so it does not meet the full requirement alone.\nE — A custom ECS/Fargate orchestration service is exactly the custom orchestration code the company wants to avoid."
+   "explanation": "B and C are correct.\nBedrock Agents provides managed ReAct-style multi-step reasoning, built-in session state for short-term context, action groups with function calling, and return-of-control for human escalation, so little orchestration code is needed. A stateless MCP server on Lambda exposes the pricing and inventory APIs as tools with JSON-schema validation, which covers validating tool parameters before execution.\nWhy others are wrong:\nA — Writing state to S3 between steps is custom state handling, and the agent already keeps session state.\nD — Step Functions orchestration of reasoning steps is custom orchestration code that duplicates what the agent does, against the minimize-custom-code constraint.\nE — A custom Fargate orchestration service is the most custom code and operations."
   },
   {
    "question": "A developer wants to build an AI system that can browse the web, query a database, send emails, and repeat over multiple steps to complete complex tasks. Which Amazon Bedrock feature is most appropriate?",
@@ -2915,9 +2915,9 @@
     "Create an AWS Step Functions Standard workflow. Configure the first state to call an AWS Lambda function to respond when an employee uploads a new file to the S3 bucket. Use a pipeline in SageMaker Pipelines to re-deploy the model after it has been re-trained on the updated customer dataset. Use the next state in the workflow to run the pipeline when the first state receives a response."
    ],
    "answer": [
-    3
+    1
    ],
-   "explanation": "D is correct. A Step Functions Standard workflow can be started when a file lands in S3, run a SageMaker Pipelines pipeline that retrains and then redeploys the model, and so automates continuous retraining and redeployment.\nWhy others are wrong:\nA — A Glue ETL job invoking the endpoint is inference, not retraining, and real-time endpoints do not redeploy a model.\nB — Also close, but webhook handlers and a custom EventBridge bus built from a Lambda are unnecessary, and the design is less well formed than the correct workflow.\nC — Autopilot and Data Wrangler build new models and are not the existing training pipeline, and Express workflows suit short runs, not long training."
+   "explanation": "B is correct.\nAmazon S3 upload events reach Amazon EventBridge, and a SageMaker Pipeline is a native EventBridge target. The pipeline retrains and then registers and deploys the model, so the whole flow is event-driven with no polling. This is the managed way to retrain and redeploy on each new file.\nWhy others are wrong:\nA — A Glue ETL job invoking the endpoint is inference, not training, and real-time inference does not redeploy a model.\nC — An Express workflow with Data Wrangler and Autopilot builds a new AutoML model and is a poor fit for an existing SageMaker model, and Autopilot does not fit the retrain-and-redeploy step.\nD — Lambda is described as \"responding\" to the upload, but nothing triggers the Step Functions workflow from the S3 event, so it has no trigger."
   },
   {
    "question": "A financial services company wants to use Amazon Bedrock foundation models (FMs) to analyze call center recordings. When calls end, the call center stores recordings as MP3 files in an Amazon S3 bucket. The company needs to generate summaries and sentiment analysis for the recordings in a structured format as soon as new files are created. The recordings average 20 MB in size. Which combination of solutions will meet these requirements? (Choose two.)",
@@ -4137,9 +4137,9 @@
     "Create a cross-account inference profile for the Claude Sonnet model in Account A. Use AWS RAM (Resource Access Manager) to share the inference profile with Accounts B, C, and D. Create resource-based policies on the inference profile that allow bedrock:InvokeModel action only from the specified account principals."
    ],
    "answer": [
-    3
+    2
    ],
-   "explanation": "D is correct. A centrally owned resource shared through AWS RAM with resource-based policies naming the specific account principals restricts the other accounts to only that model and leaves control, monitoring and guardrails with the central AI team.\nWhy others are wrong:\nA — SCPs can restrict models but each account would invoke directly with its own permissions and its own Bedrock setup, so the central team cannot monitor or apply guardrails centrally.\nB — A cross-Region inference profile is about routing capacity across Regions, not cross-account sharing, and sharing its ARN does not give central control.\nC — Cross-account roles in Account A can restrict access to the one model and allow central monitoring, so it is plausible, but it needs role-assumption in every application and does not give a shared model resource with resource-level control."
+   "explanation": "C is correct.\nCross-account roles in Account A limited to one model ARN give exact scoping. Calls run in Account A so the central team monitors usage and applies guardrails centrally, with no changes in the dev accounts.\nWhy others are wrong:\nA — SCPs only restrict and cannot grant access to a model in Account A; dev accounts would use their own usage.\nB — Inference profiles ARNs cannot be shared cross-account like this and calls would not run in Account A.\nD — Bedrock inference profiles do not support RAM sharing or resource-based policies."
   },
   {
    "question": "Company configures a landing zone in AWS Control Tower. The company handles sensitive data that must remain within the European Union. The company must use only the eu-central-1 Region. The company uses SCPs to enforce data residency policies. GenAI developers at the company are assigned IAM roles that have full permissions for Amazon Bedrock. The company must ensure that GenAI developers can use the Amazon Nova Pro model through Amazon Bedrock only by using cross-Region inference (CRI) and only in eu-central-1. The company enables model access for the GenAI developer IAM roles in Amazon Bedrock. However, when a GenAI developer attempts to invoke the model through the Amazon Bedrock Chat/Text playground, the GenAI developer receives the following error. User: arn:aws:sts::123456789012:assumed-role/AssumedDevRole/DevUserName Action: bedrock:InvokeModelWithResponseStream On resource(s): arn:aws:bedrock:eu-west-3::foundation-model/amazon.nova-pro-v1:0 Context: a service control policy explicitly denies the action The company needs a solution to resolve the error. The solution must retain the company's existing governance controls and must provide precise access control. The solution must comply with the company's existing data residency policies. Which combination of solutions will meet these requirements? (Choose two.)",
@@ -4414,10 +4414,10 @@
     "Reduce the max_tokens parameter in the Bedrock API call so the model generates shorter responses that finish within the timeout."
    ],
    "answer": [
-    0,
-    1
+    1,
+    4
    ],
-   "explanation": "A and B are correct. B: raising the Lambda timeout to its 15-minute maximum and using the streaming API (InvokeModelWithResponseStream) lets the function start returning or processing output before the full response is done, which handles most slow complex queries. A: for workloads that can exceed even 15 minutes, a container service such as ECS Fargate has no comparable hard timeout.\nWhy others are wrong:\nC — SnapStart reduces cold-start latency; it does not address long model invocations that hit the timeout.\nD — API Gateway caching only helps repeated identical queries, not the complex first-time queries that time out.\nE — Lowering `max_tokens` can truncate answers and degrade quality; it trades correctness for speed rather than fixing the timeout design."
+   "explanation": "B and E are correct.\nTimeouts come from long model generations. Raising the Lambda timeout to its 15-minute maximum removes the premature cutoff, and the streaming API (`InvokeModelWithResponseStream` / `ConverseStream`) returns tokens as they are produced. Reducing max_tokens bounds generation time so responses finish within the timeout. Both address the cause without re-platforming.\nWhy others are wrong:\nA — Also workable: Fargate has no time limit, but it means containerising, scaling and operating a new compute tier, which is unnecessary when the 15-minute limit is not yet exhausted.\nC — SnapStart reduces cold-start initialisation only; the stem's timeouts occur during Bedrock processing, not startup.\nD — API Gateway caching helps only for repeated identical queries; complex, unique queries still time out."
   },
   {
    "question": "An enterprise wants to expose their internal Bedrock RAG chatbot to external customers via a SaaS product. They need per-customer data isolation, billing, and rate limiting. Which architecture component is MOST important to add?",
@@ -4571,9 +4571,9 @@
     "Integrate an Amazon API Gateway REST API with an AWS Lambda function that invokes Amazon Bedrock. Use Lambda response streaming to stream responses. Enforce token limits within the Lambda function. Implement retry logic by using Lambda and API Gateway timeout configurations."
    ],
    "answer": [
-    0
+    3
    ],
-   "explanation": "A is correct. It keeps the design serverless and managed, using Lambda response streaming to stream output, enforcing token limits in the function (for example with `max_tokens`), and handling timeouts and retries with Lambda and API Gateway settings.\nWhy others are wrong:\nB — Client-side polling only simulates streaming, and enforcing token limits on the frontend is bypassable, so it is neither reliable nor secure.\nC — An ECS inference server over WebSocket means running and scaling containers and lifecycle logic yourself, which is the highest operational overhead and unnecessary when Bedrock hosts the model.\nD — Also workable: it uses the same Lambda streaming design behind a REST API, but it is not the option that fits this design as stated."
+   "explanation": "D is correct.\nAPI Gateway REST APIs support response streaming of Lambda responses (Lambda response streaming), so tokens reach the client as Bedrock produces them. Token limits are set through the Bedrock request (max tokens) in Lambda, and retries/timeouts use managed Lambda and API Gateway settings, which gives the lowest operational overhead.\nWhy others are wrong:\nA — HTTP APIs do not support streaming Lambda responses, so the streaming requirement is not met through this integration.\nB — Client-side polling does not stream, frontend-enforced token limits are bypassable, and API Gateway cannot invoke Bedrock directly with retry semantics.\nC — Running and operating an inference server on ECS adds heavy operational overhead, and the model is meant to be on a managed service."
   },
   {
    "question": "A CRM webhook received by Amazon API Gateway has a five-second acknowledgment deadline. Each webhook includes a unique CRM event ID that remains unchanged across retries. Document generation normally takes 40 seconds and may be retried. The CRM can poll an authenticated status endpoint, and the adapter already validates business inputs and isolates provider formats. Which contract best adds reliable generation without extending the webhook deadline?",
@@ -4771,9 +4771,9 @@
     "Create a caching solution by using Amazon DynamoDB to create a global secondary index on the normalized query text. Apply stemming to incoming queries. Query the index of cached customer queries."
    ],
    "answer": [
-    2
+    1
    ],
-   "explanation": "C is correct. OpenSearch Service with k-NN stores query-response pairs and an approximate k-NN lookup returns semantically similar earlier questions, so differently phrased equivalents reuse one consistent cached answer, avoiding model calls at low latency.\nWhy others are wrong:\nA — DAX caches DynamoDB items by exact key; a LIKE filter is not a semantic comparison, and DAX does not support it that way.\nB — Also workable: MemoryDB for Valkey with vector search is a valid low-latency semantic cache, but this option describes hash sets and RANGE queries rather than a vector similarity search, so it would not return semantically similar questions as described.\nD — Normalizing and stemming text only matches near-identical wording and cannot catch genuinely rephrased questions."
+   "explanation": "B is correct.\nSemantic caching needs vector similarity on query embeddings. Embeddings from Bedrock stored in MemoryDB for Valkey (in-memory vector search with sub-millisecond reads) let similar questions return one cached response, reducing model calls with low latency and consistent answers.\nWhy others are wrong:\nA — DAX/DynamoDB cannot do semantic matching; LIKE filters are lexical and DAX is not queried this way.\nC — Also workable: OpenSearch k-NN supports semantic matching, but it is disk/cluster based with higher latency and more cost for a cache.\nD — A GSI on normalized text with stemming only matches lexical variants, not semantically equivalent rephrasings."
   },
   {
    "question": "A legal research platform uses a RAG architecture to answer compliance questions from internal policy documents. After a recent update, answer accuracy dropped from 96% to 89%, and hallucination frequency increased to 6%. Logs show normal latency, but developers suspect issues in retrieval quality rather than generation. The system uses Amazon Bedrock, Amazon OpenSearch Service, AWS Lambda, and Amazon CloudWatch. Which two evaluation techniques BEST help isolate the root cause?",
@@ -6182,9 +6182,9 @@
     "Send S3 event notifications to Amazon EventBridge to start a Step Functions workflow that summarizes with Bedrock and writes to DynamoDB."
    ],
    "answer": [
-    3
+    0
    ],
-   "explanation": "D is correct. S3 events to EventBridge starting a Step Functions workflow gives asynchronous processing that scales with variable volume, with built-in retries, error handling, state tracking, and no Lambda timeout limit on long Bedrock summarization steps.\nWhy others are wrong:\nA — Also workable for short documents, but a single Lambda is bound by the 15-minute timeout and has weaker retry/visibility, so it is less robust for large or long-running summaries.\nB — EC2 polling wastes resources and is not event-driven.\nC — Kinesis targets high-throughput streaming, not S3 object events."
+   "explanation": "A is correct.\nS3 event notifications to Lambda is the simplest event-driven, asynchronous (S3 invokes Lambda asynchronously), auto-scaling design for variable volumes: Lambda calls Bedrock and writes to DynamoDB.\nWhy others are wrong:\nB — Polling from EC2 is not event-driven and wastes cost and capacity.\nC — Kinesis Data Streams is not a native S3 event target and adds unneeded streaming infrastructure.\nD — Also workable: EventBridge plus Step Functions adds orchestration and retries, but it is more components than the requirement needs for a single summarize-and-store step."
   },
   {
    "question": "A legacy order system cannot wait for slow model calls, but every new order should get an AI-written summary. How do you integrate them?",
@@ -6766,9 +6766,9 @@
     "Create a pre-processing AWS Lambda function that analyzes document token count by using the FM's tokenizer. Configure the lambda function to split documents into equal segments that fit within 80% of the context window. Configure the Lambda function to process each segment independently before aggregating the results."
    ],
    "answer": [
-    2
+    1
    ],
-   "explanation": "C is correct. Semantic chunking plus RetrieveAndGenerate retrieves only the most relevant chunks by embedding similarity, so the model never receives the whole 50 to 200 page document and the context window is not exceeded; grounding on the same selected passages also improves consistency.\nWhy others are wrong:\nA — Chaining chunks until the context limit is reached still pushes huge inputs, risking truncation and ignoring relevance.\nB — Hierarchical chunking with Knowledge Bases retrieval could also work and is a reasonable design, but it is not the best fit here; 8,000-token parent chunks are large and add context load.\nD — Splitting into equal segments and processing each independently loses cross-section context and needs custom code to aggregate results."
+   "explanation": "B is correct.\nHierarchical chunking with Knowledge Bases retrieves small child chunks for precision but returns larger parent chunks for context, so only relevant sections of a 50-200 page document go into the prompt, avoiding context overflow and truncation while preserving continuity.\nWhy others are wrong:\nA — Linking chunks until the context limit is reached still stuffs the window and does not select relevant content.\nC — Also workable: semantic chunking with RetrieveAndGenerate selects relevant chunks, but retrieved fragments lack parent context, so technical-document answers can be less consistent.\nD — Processing segments independently loses cross-section context and aggregation is brittle."
   },
   {
    "question": "A developer is building a legal document analysis application using Amazon Bedrock. The application must extract specific clauses from contracts and explain their implications. The developer notices the model frequently misinterprets complex legal terminology. Which prompt engineering technique would most improve accuracy?",
