@@ -6377,119 +6377,6 @@
    ]
   },
   {
-   "question": "A company has deployed an AI assistant as a React application that uses AWS Amplify, an AWS AppSync GraphQL API, and Amazon Bedrock Knowledge Bases. The application uses the GraphQL API to call the Amazon Bedrock RetrieveAndGenerate API for knowledge base interactions. The company configures an AWS Lambda resolver to use the RequestResponse invocation type. Application users report frequent timeouts and slow response times. Users report these problems more frequently for complex questions that require longer processing. The company needs a solution to fix these performance issues and enhance the user experience. Which solution will meet these requirements?",
-   "hint": "AppSync, D4: Performance tuning",
-   "options": [
-    "Use AWS Amplify AI Kit to implement streaming responses from the GraphQL API and to optimize client-side rendering.",
-    "Increase the timeout value of the Lambda resolver. Implement retry logic with exponential backoff.",
-    "Update the application to send an API request to an Amazon SQS queue. Update the AWS AppSync resolver to poll and process the queue.",
-    "Change the RetrieveAndGenerate API to the InvokeModelWithResponseStream API. Update the application to use an Amazon API Gateway WebSocket API to support the streaming response."
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "AWS Amplify AI Kit provides a higher-level implementation for streaming AI responses to the React client, which improves perceived latency for long-running Bedrock Knowledge Bases requests. Streaming reduces timeouts for complex questions by returning partial output as it is generated, and it enhances the user experience without requiring a custom WebSocket architecture or significant backend redesign."
-  },
-  {
-   "question": "A developer is implementing Server-Sent Events (SSE) for streaming responses from a Bedrock-powered application. The frontend is a single-page application hosted on CloudFront. Which considerations must the developer address? (Choose 2)",
-   "hint": "CloudFront, D2: FM API integration",
-   "options": [
-    "Use CloudFront Functions to buffer the SSE events at the edge and deliver them to the browser in batches to reduce request overhead.",
-    "Set the Content-Type header to text/event-stream and keep the connection open while streaming tokens from Bedrock.",
-    "Configure CloudFront to disable caching for the SSE endpoint and set appropriate cache behaviors to pass the connection through to the origin.",
-    "Enable CloudFront WebSocket support for the SSE endpoint.",
-    "Configure CloudFront to compress SSE responses using gzip for faster delivery."
-   ],
-   "answer": [
-    1,
-    2
-   ],
-   "explanation": "SSE requires the Content-Type header to be set to text/event-stream and the connection to remain open for streaming. CloudFront must be configured to not cache SSE responses and pass the connection through to the origin without buffering. WebSocket support is different from SSE, compressing streaming responses adds latency, and buffering SSE events defeats the purpose of real-time streaming."
-  },
-  {
-   "question": "A chatbot application runs on AWS Lambda and needs to remember the last 5 conversation turns across invocations. Which service should store the session history?",
-   "hint": "DynamoDB, D2: App patterns",
-   "options": [
-    "Amazon S3",
-    "Amazon ElastiCache for Redis",
-    "Amazon DynamoDB",
-    "Lambda ephemeral storage (/tmp)"
-   ],
-   "answer": [
-    2
-   ],
-   "explanation": "C is correct. DynamoDB is the standard choice for Lambda session storage: serverless, millisecond reads, TTL for automatic expiry, and efficient queries by session_id + timestamp for the most recent N turns.\nWhy others are wrong:\nA — S3 is object storage; reading recent conversation history requires listing and downloading objects — too slow.\nB — ElastiCache works but requires VPC placement and ongoing cluster cost — more operational overhead than DynamoDB.\nD — Lambda /tmp is local to a single invocation and not shared across concurrent invocations or persisted."
-  },
-  {
-   "question": "A health-tech firm is building a generative summarization service that must comply with HIPAA. Which AWS practice ensures data privacy when transmitting patient information to a Bedrock model?",
-   "hint": "KMS, D3: Data privacy",
-   "options": [
-    "Encrypt data at rest only in S3",
-    "Use HTTPS and KMS-based encryption for data in transit",
-    "Rely on CloudFront caching for security",
-    "Store inputs unencrypted for faster processing"
-   ],
-   "answer": [
-    1
-   ],
-   "explanation": "AWS requires TLS encryption for API calls and supports KMS to protect sensitive payloads, ensuring data confidentiality during Bedrock inference requests in regulated industries like healthcare. Incorrect answers: A. Encrypt at rest only: Does not cover transit security. C. CloudFront caching: Improves performance, not compliance. D. Unencrypted inputs: Would violate HIPAA security requirements."
-  },
-  {
-   "question": "Which LangChain package provides official support for using Amazon Bedrock models in LangChain applications?",
-   "hint": "LangChain, D2: App patterns",
-   "options": [
-    "openai with custom API endpoint",
-    "langchain-aws with ChatBedrock or BedrockLLM",
-    "LangChain does not support Amazon Bedrock",
-    "Custom AmazonBedrock wrapper class"
-   ],
-   "answer": [
-    1
-   ],
-   "explanation": "B is correct. The langchain-aws package provides ChatBedrock (for chat models like Claude) and BedrockLLM (for completion models) as first-class integrations implementing the standard LangChain LLM interface.\nWhy others are wrong:\nA — Using the OpenAI adapter requires a compatibility shim and is not the recommended approach.\nC — LangChain has extensive native support for Amazon Bedrock through the langchain-aws package.\nD — There is no separate AmazonBedrock custom wrapper class required."
-  },
-  {
-   "question": "A multinational energy company wants to restrict Bedrock usage in one business unit due to budget limits. Which AWS governance mechanism applies?",
-   "hint": "Organizations, D3: Governance",
-   "options": [
-    "Service Control Policies (SCPs) under AWS Organizations to restrict Bedrock access",
-    "IAM local policies only",
-    "NAT Gateway egress filters",
-    "Glue dataset limits"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "SCPs apply across all accounts in an organization, enabling administrators to centrally deny or allow Bedrock usage for specific organizational units. This ensures budget compliance and governance consistency at scale. Incorrect answers: B. IAM: Works within individual accounts but lacks organizational enforcement. C. NAT: Controls network routing, not service access. D. Glue limits: Irrelevant to Bedrock service governance."
-  },
-  {
-   "question": "Regulation requires that patient records stay in the hospital's own data center, but the hospital wants GenAI features that use them. Which AWS option supports keeping that data on premises?",
-   "hint": "Outposts, D3: Data privacy",
-   "options": [
-    "Emailing records to the model provider",
-    "Amazon S3 Glacier in a different country",
-    "AWS Outposts, which runs AWS infrastructure in the hospital's facility",
-    "Copying the records to the nearest AWS Region each night"
-   ],
-   "answer": [
-    2
-   ]
-  },
-  {
-   "question": "A media startup is building a multimodal app that creates short video scripts and voiceovers. Which service combination enables text generation and speech synthesis within AWS?",
-   "hint": "Polly, D2: App patterns",
-   "options": [
-    "Amazon Bedrock + Amazon Polly",
-    "Amazon Kendra + Amazon Comprehend",
-    "AWS Transcribe + Amazon Lex",
-    "Amazon Textract + AWS Lambda"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "Bedrock generates creative text and Polly converts text to lifelike speech, enabling end-to-end multimodal content generation on AWS. Incorrect answers: B. Kendra + Comprehend: Used for text search and analysis. C. Transcribe + Lex: Convert speech to text and chat, not text-to-speech. D. Textract + Lambda: Extract text from images, not generate voice."
-  },
-  {
    "question": "A software as a service (SaaS) company is building a recommendation model that uses Amazon SageMaker AI to support an application that recommends airline cabin upgrades to customers. The company will host SageMaker AI models on Amazon Bedrock by using Amazon Bedrock Custom Model Import. Airline companies will use the application to send customized offers to customers. The model must examine the travel history of customers to help make more relevant recommendations. The company stores customer travel history data in an Amazon RDS database. The company must ensure that the application delivers consistent, relevant, and accurate results across multiple airlines and customer populations. Which solution will meet these requirements?",
    "hint": "RDS, D1: Solution design",
    "options": [
@@ -6501,34 +6388,6 @@
    "answer": [
     1
    ]
-  },
-  {
-   "question": "Six product teams build generative AI features on AWS, and each reviews its designs in its own way. The platform group wants every team to assess its workload against the same AWS generative AI best practices, record the risks it finds, and show leadership whether those risks fall over successive reviews. Which approach meets this need with the least custom tooling?",
-   "hint": "Well-Architected Tool, D3: Governance",
-   "options": [
-    "Define each workload in the AWS Well-Architected Tool, apply the Generative AI Lens, and save milestones as fixes land",
-    "Enable AWS Trusted Advisor in every account, review flagged checks, and track their count on each team's AI resources",
-    "Deploy an AWS Config conformance pack to each account and use its compliance score as the team's design review",
-    "Publish approved reference architectures as AWS Service Catalog products and count how often each team launches them"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "The Well-Architected Tool is built for this: each team defines its workload, applies the Generative AI Lens from the lens catalog, answers the same best-practice questions, and sees its high and medium risks with an improvement plan. Saving a milestone after each round of fixes records the state at that point, so the platform group can show whether risks are falling. Trusted Advisor and Config conformance packs check how deployed resources are configured, which is useful but says nothing about design choices such as how a team evaluates its prompts or governs its models. Service Catalog standardizes what teams can provision, and launch counts measure adoption, not whether a design follows the practices."
-  },
-  {
-   "question": "After a RAG release, complete-response p95 rises from 5 to 9 seconds while model invocation p95 stays at 3 seconds. Retrieval and a new reranker execute sequentially. Each service reports its own latency on a separate dashboard. Which instrumentation best distinguishes a reranking regression from slow retrieval on the affected requests?",
-   "hint": "X-Ray, D4: Monitoring",
-   "options": [
-    "Add the independent retrieval and reranking p95 values and treat the sum as the exact response p95",
-    "Instrument each stage as an AWS X-Ray subsegment and annotate each trace with the release version",
-    "Compare mean reranker latency across releases, since a higher mean shows which stage slowed the tail requests",
-    "Publish CloudWatch metrics for token counts and complete latency per release, then compare their p95 values"
-   ],
-   "answer": [
-    1
-   ],
-   "explanation": "Model invocation p95 did not move, which points to another stage but does not prove it, because an aggregate percentile does not follow the same slow requests through every stage. To tell retrieval from reranking on the slow requests themselves, you need per-request timing for each stage, which is what X-Ray subsegments provide, and a release-version annotation lets you filter traces to the new release. Adding the stage p95 values does not produce the response p95. A mean describes typical requests rather than the slow ones, and per-release token counts and total latency, even at p95, still cannot say which stage the time went to."
   },
   {
    "question": "A global insurance company is planning to deploy a GenAI-powered claims processing assistant. The solution must: Process claims documents in 12 languages across Europe, Asia, and North America; Maintain 99.9% availability with automatic failover during regional outages; Allow the operations team to switch between foundation models (Claude, Titan, Llama) based on cost and performance without code deployments; Comply with the AWS Well-Architected Framework for generative AI workloads; The CTO wants the solution validated before committing to full production deployment. Which combination of approaches should the solutions architect implement to meet ALL requirements?",
@@ -7016,6 +6875,22 @@
    "explanation": "A: A centralized gateway sitting between every application and the foundation model endpoints is exactly the abstraction layer that lets access control, logging, and rate limiting be enforced in one shared place instead of duplicated per team.\nB: A shared client library still runs inside each team's own application and deployment, so enforcement depends on every team using it correctly rather than a single enforced choke point, which does not guarantee consistency.\nC: Account-level CloudTrail logging records API activity but does not itself enforce access control or rate limiting, and consolidating accounts does not create the centralized policy enforcement point the team needs.\nD: Wiki documentation describes an intended convention but has no mechanism to actually enforce access control, logging format, or rate limits at call time, so teams could still diverge from it in practice."
   },
   {
+   "question": "A developer is implementing Server-Sent Events (SSE) for streaming responses from a Bedrock-powered application. The frontend is a single-page application hosted on CloudFront. Which considerations must the developer address? (Choose 2)",
+   "hint": "CloudFront, D2: FM API integration",
+   "options": [
+    "Use CloudFront Functions to buffer the SSE events at the edge and deliver them to the browser in batches to reduce request overhead.",
+    "Set the Content-Type header to text/event-stream and keep the connection open while streaming tokens from Bedrock.",
+    "Configure CloudFront to disable caching for the SSE endpoint and set appropriate cache behaviors to pass the connection through to the origin.",
+    "Enable CloudFront WebSocket support for the SSE endpoint.",
+    "Configure CloudFront to compress SSE responses using gzip for faster delivery."
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explanation": "SSE requires the Content-Type header to be set to text/event-stream and the connection to remain open for streaming. CloudFront must be configured to not cache SSE responses and pass the connection through to the origin without buffering. WebSocket support is different from SSE, compressing streaming responses adds latency, and buffering SSE events defeats the purpose of real-time streaming."
+  },
+  {
    "question": "A financial services company is building a fraud detection system by using Amazon Bedrock. The system will monitor activity in multiple stock trading applications that run in the United States and Europe. The system must process 1,000 transactions every second with sub-500 ms response times. The system must also maintain high availability during connectivity disruptions. The company must ensure that data for European customers is processed only in AWS Regions that are based in Europe. Which solution will meet these requirements?",
    "hint": "D2: FM API integration",
    "options": [
@@ -7339,6 +7214,48 @@
    "explanation": "InvokeModelWithResponseStream provides streaming responses token-by-token, enabling low-latency generation for chat or interactive apps. It's ideal for real-time experiences where users see words appear as they're generated. Incorrect answers: A. InvokeModel: Returns output only after full completion, not suited for streaming. C. StartAsyncInvoke: Launches asynchronous jobs that finish later, used for long-running batch tasks. D. CreateModelEndpoint: Used to deploy custom models in SageMaker, not to call Bedrock FMs."
   },
   {
+   "question": "A chatbot application runs on AWS Lambda and needs to remember the last 5 conversation turns across invocations. Which service should store the session history?",
+   "hint": "DynamoDB, D2: App patterns",
+   "options": [
+    "Amazon S3",
+    "Amazon ElastiCache for Redis",
+    "Amazon DynamoDB",
+    "Lambda ephemeral storage (/tmp)"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. DynamoDB is the standard choice for Lambda session storage: serverless, millisecond reads, TTL for automatic expiry, and efficient queries by session_id + timestamp for the most recent N turns.\nWhy others are wrong:\nA — S3 is object storage; reading recent conversation history requires listing and downloading objects — too slow.\nB — ElastiCache works but requires VPC placement and ongoing cluster cost — more operational overhead than DynamoDB.\nD — Lambda /tmp is local to a single invocation and not shared across concurrent invocations or persisted."
+  },
+  {
+   "question": "Which LangChain package provides official support for using Amazon Bedrock models in LangChain applications?",
+   "hint": "LangChain, D2: App patterns",
+   "options": [
+    "openai with custom API endpoint",
+    "langchain-aws with ChatBedrock or BedrockLLM",
+    "LangChain does not support Amazon Bedrock",
+    "Custom AmazonBedrock wrapper class"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. The langchain-aws package provides ChatBedrock (for chat models like Claude) and BedrockLLM (for completion models) as first-class integrations implementing the standard LangChain LLM interface.\nWhy others are wrong:\nA — Using the OpenAI adapter requires a compatibility shim and is not the recommended approach.\nC — LangChain has extensive native support for Amazon Bedrock through the langchain-aws package.\nD — There is no separate AmazonBedrock custom wrapper class required."
+  },
+  {
+   "question": "A media startup is building a multimodal app that creates short video scripts and voiceovers. Which service combination enables text generation and speech synthesis within AWS?",
+   "hint": "Polly, D2: App patterns",
+   "options": [
+    "Amazon Bedrock + Amazon Polly",
+    "Amazon Kendra + Amazon Comprehend",
+    "AWS Transcribe + Amazon Lex",
+    "Amazon Textract + AWS Lambda"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Bedrock generates creative text and Polly converts text to lifelike speech, enabling end-to-end multimodal content generation on AWS. Incorrect answers: B. Kendra + Comprehend: Used for text search and analysis. C. Transcribe + Lex: Convert speech to text and chat, not text-to-speech. D. Textract + Lambda: Extract text from images, not generate voice."
+  },
+  {
    "question": "A team building a Bedrock model-switching layer is reviewing risks before enabling dynamic provider switching in production. Which considerations should the team account for in the design? (Select TWO.)",
    "hint": "D2: App patterns",
    "options": [
@@ -7395,6 +7312,33 @@
    ]
   },
   {
+   "question": "A health-tech firm is building a generative summarization service that must comply with HIPAA. Which AWS practice ensures data privacy when transmitting patient information to a Bedrock model?",
+   "hint": "KMS, D3: Data privacy",
+   "options": [
+    "Encrypt data at rest only in S3",
+    "Use HTTPS and KMS-based encryption for data in transit",
+    "Rely on CloudFront caching for security",
+    "Store inputs unencrypted for faster processing"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "AWS requires TLS encryption for API calls and supports KMS to protect sensitive payloads, ensuring data confidentiality during Bedrock inference requests in regulated industries like healthcare. Incorrect answers: A. Encrypt at rest only: Does not cover transit security. C. CloudFront caching: Improves performance, not compliance. D. Unencrypted inputs: Would violate HIPAA security requirements."
+  },
+  {
+   "question": "Regulation requires that patient records stay in the hospital's own data center, but the hospital wants GenAI features that use them. Which AWS option supports keeping that data on premises?",
+   "hint": "Outposts, D3: Data privacy",
+   "options": [
+    "Emailing records to the model provider",
+    "Amazon S3 Glacier in a different country",
+    "AWS Outposts, which runs AWS infrastructure in the hospital's facility",
+    "Copying the records to the nearest AWS Region each night"
+   ],
+   "answer": [
+    2
+   ]
+  },
+  {
    "question": "A company is using Amazon Bedrock to develop an AI-powered application that uses a foundation model (FM) that supports cross-Region inference and provisioned throughput. The application must serve users in Europe and North America with consistently low latency. The application must comply with data residency regulations that require European user data to remain within Europe-based AWS Regions. During testing, the application experiences service degradation when Regional traffic spikes reach service quotas. The company needs a solution that maintains application resilience and minimizes operational complexity. Which solution will meet these requirements?",
    "hint": "D3: Data privacy",
    "options": [
@@ -7406,6 +7350,34 @@
    "answer": [
     1
    ]
+  },
+  {
+   "question": "A multinational energy company wants to restrict Bedrock usage in one business unit due to budget limits. Which AWS governance mechanism applies?",
+   "hint": "Organizations, D3: Governance",
+   "options": [
+    "Service Control Policies (SCPs) under AWS Organizations to restrict Bedrock access",
+    "IAM local policies only",
+    "NAT Gateway egress filters",
+    "Glue dataset limits"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "SCPs apply across all accounts in an organization, enabling administrators to centrally deny or allow Bedrock usage for specific organizational units. This ensures budget compliance and governance consistency at scale. Incorrect answers: B. IAM: Works within individual accounts but lacks organizational enforcement. C. NAT: Controls network routing, not service access. D. Glue limits: Irrelevant to Bedrock service governance."
+  },
+  {
+   "question": "Six product teams build generative AI features on AWS, and each reviews its designs in its own way. The platform group wants every team to assess its workload against the same AWS generative AI best practices, record the risks it finds, and show leadership whether those risks fall over successive reviews. Which approach meets this need with the least custom tooling?",
+   "hint": "Well-Architected Tool, D3: Governance",
+   "options": [
+    "Define each workload in the AWS Well-Architected Tool, apply the Generative AI Lens, and save milestones as fixes land",
+    "Enable AWS Trusted Advisor in every account, review flagged checks, and track their count on each team's AI resources",
+    "Deploy an AWS Config conformance pack to each account and use its compliance score as the team's design review",
+    "Publish approved reference architectures as AWS Service Catalog products and count how often each team launches them"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Well-Architected Tool is built for this: each team defines its workload, applies the Generative AI Lens from the lens catalog, answers the same best-practice questions, and sees its high and medium risks with an improvement plan. Saving a milestone after each round of fixes records the state at that point, so the platform group can show whether risks are falling. Trusted Advisor and Config conformance packs check how deployed resources are configured, which is useful but says nothing about design choices such as how a team evaluates its prompts or governs its models. Service Catalog standardizes what teams can provision, and launch counts measure adoption, not whether a design follows the practices."
   },
   {
    "question": "A publisher's GenAI writing assistant blends facts drawn from three licensed news feeds into each generated article. Editorial policy requires every published paragraph to be attributable back to the specific licensed feed it drew from, so a rights holder dispute can be resolved without re-running the generation. Which mechanism should be implemented to support this attribution requirement?",
@@ -7959,6 +7931,20 @@
    "explanation": "Prompt Caching stores and reuses identical model responses to reduce latency and cost for repeated queries. It's an optimization strategy highlighted in Domain 3 for production scalability. Incorrect answers: A. Prompt Chaining: Combines multiple prompts into workflows but doesn't cache results. C. Model Evaluation Jobs: Used to assess quality, not cost optimization. D. Knowledge Base Embeddings: Aid retrieval in RAG workflows but do not minimize inference cost directly."
   },
   {
+   "question": "A company has deployed an AI assistant as a React application that uses AWS Amplify, an AWS AppSync GraphQL API, and Amazon Bedrock Knowledge Bases. The application uses the GraphQL API to call the Amazon Bedrock RetrieveAndGenerate API for knowledge base interactions. The company configures an AWS Lambda resolver to use the RequestResponse invocation type. Application users report frequent timeouts and slow response times. Users report these problems more frequently for complex questions that require longer processing. The company needs a solution to fix these performance issues and enhance the user experience. Which solution will meet these requirements?",
+   "hint": "AppSync, D4: Performance tuning",
+   "options": [
+    "Use AWS Amplify AI Kit to implement streaming responses from the GraphQL API and to optimize client-side rendering.",
+    "Increase the timeout value of the Lambda resolver. Implement retry logic with exponential backoff.",
+    "Update the application to send an API request to an Amazon SQS queue. Update the AWS AppSync resolver to poll and process the queue.",
+    "Change the RetrieveAndGenerate API to the InvokeModelWithResponseStream API. Update the application to use an Amazon API Gateway WebSocket API to support the streaming response."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "AWS Amplify AI Kit provides a higher-level implementation for streaming AI responses to the React client, which improves perceived latency for long-running Bedrock Knowledge Bases requests. Streaming reduces timeouts for complex questions by returning partial output as it is generated, and it enhances the user experience without requiring a custom WebSocket architecture or significant backend redesign."
+  },
+  {
    "question": "What is the primary advantage of using Amazon Bedrock cross-region inference profiles over direct foundation model invocation?",
    "hint": "D4: Performance tuning",
    "options": [
@@ -8137,6 +8123,20 @@
     0
    ],
    "explanation": "Provisioned throughput allocates dedicated compute capacity to reduce cold-start delays and latency for frequent model invocations, improving interactive response time. Incorrect answers: B. CloudFront: Caches static content, not dynamic model inference. C. S3 versioning: Controls object versions, unrelated to inference. D. Macie: Focuses on data security, not performance."
+  },
+  {
+   "question": "After a RAG release, complete-response p95 rises from 5 to 9 seconds while model invocation p95 stays at 3 seconds. Retrieval and a new reranker execute sequentially. Each service reports its own latency on a separate dashboard. Which instrumentation best distinguishes a reranking regression from slow retrieval on the affected requests?",
+   "hint": "X-Ray, D4: Monitoring",
+   "options": [
+    "Add the independent retrieval and reranking p95 values and treat the sum as the exact response p95",
+    "Instrument each stage as an AWS X-Ray subsegment and annotate each trace with the release version",
+    "Compare mean reranker latency across releases, since a higher mean shows which stage slowed the tail requests",
+    "Publish CloudWatch metrics for token counts and complete latency per release, then compare their p95 values"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Model invocation p95 did not move, which points to another stage but does not prove it, because an aggregate percentile does not follow the same slow requests through every stage. To tell retrieval from reranking on the slow requests themselves, you need per-request timing for each stage, which is what X-Ray subsegments provide, and a release-version annotation lets you filter traces to the new release. Adding the stage p95 values does not produce the response p95. A mean describes typical requests rather than the slow ones, and per-release token counts and total latency, even at p95, still cannot say which stage the time went to."
   },
   {
    "question": "A slow RAG app does retrieval, then generation. How do you find the bottleneck?",
