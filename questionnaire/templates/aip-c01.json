@@ -2,7 +2,7 @@
  "exam": {
   "id": "aip-c01",
   "title": "AIP-C01\nAWS Certified Generative AI Developer\nProfessional",
-  "about": "AWS AIP-C01 practice set: 626 questions. Answer one at a time in Focus, or review everything in List.",
+  "about": "AWS AIP-C01 practice set: 715 questions. Answer one at a time in Focus, or review everything in List.",
   "blurb": "By Amazon Web Services (AWS)",
   "llmTagTooltip": "An LLM helped with this question: it identified the correct option, or wrote the whole question"
  },
@@ -1566,6 +1566,20 @@
    "explanation": "C is correct. Query decomposition splits a multi-topic request into focused sub-queries (Q1 revenue, Q2 revenue, top products per quarter), retrieves for each, and merges the results so both topics are covered. Retrieving more chunks (B) adds noise without targeting both quarters, keyword-only search (D) loses semantic matching, and precomputing answers (A) is impractical."
   },
   {
+   "question": "A global insurer is building a GenAI claims assistant. It must handle claims documents in 12 languages across three continents, reach 99.9% availability with automatic failover during regional outages, let operations switch among Claude, Titan, and Llama without code deployments, and align with AWS guidance for GenAI workloads. The CTO wants validation before full rollout. Which approach meets all requirements?",
+   "hint": "D1: Solution design",
+   "options": [
+    "Train custom SageMaker models per language, host endpoints in each region, hardcode endpoints, and build custom HA logic.",
+    "Choose the top model by published benchmarks, run it on EC2 behind an ALB, and use blue-green deployments to switch models.",
+    "Deploy straight to production on Bedrock with one model in us-east-1, use manual failover runbooks, and change models through CloudFormation.",
+    "Build a feasibility proof-of-concept on Bedrock, use Cross-Region Inference for failover, use Lambda, API Gateway, and AppConfig for runtime model selection, and align with the GenAI Well-Architected Lens."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. A PoC validates feasibility before rollout, Bedrock cross-Region inference profiles route requests across Regions (the docs add that for a hard availability target you should also add bounded retries and multi-Region or multi-model fallback in the application), and Lambda behind API Gateway reading the active model ID from AppConfig lets operations switch models via configuration with no deployment. Aligning with the Generative AI Lens of the Well-Architected Framework satisfies the guidance requirement.\nWhy others are wrong:\nA — Per-language custom SageMaker models with hardcoded endpoints and hand-built HA is heavy, not config-switchable, and ignores managed FMs.\nB — EC2 plus blue-green requires deployments to change models and does not validate with a PoC; benchmarks alone are not validation.\nC — No validation, single Region, manual failover and CloudFormation model changes violate the 99.9%/automatic failover/no-deployment requirements."
+  },
+  {
    "question": "A company is building a legal research AI assistant that uses Amazon Bedrock with an Anthropic Claude foundation model (FM). The AI assistant must retrieve highly relevant case law documents to augment the FM's responses. The AI assistant must identify semantic relationships between legal concepts, specific legal terminology, and citations. The AI assistant must perform quickly and return precise results. Which solution will meet these requirements?",
    "hint": "D1: Retrieval",
    "options": [
@@ -2735,6 +2749,20 @@
    "explanation": "D is correct. The Converse API gives a single, consistent message format across Bedrock models that support messages, so the application does not need a per-model request body. Separate applications, unstructured text or fine-tuning each model add effort or do not work."
   },
   {
+   "question": "A wealth firm is building an autonomous financial advisor. It needs specialist agents (tax, investment, estate) that collaborate, tool access to portfolio databases, market data APIs, and compliance systems, memory across conversations lasting days or weeks, and human approval for transactions over $100,000. Which technology combination should be used?",
+   "hint": "D2: Agents and tools",
+   "options": [
+    "A single large Bedrock prompt with all specialist instructions, S3 for history, and email for approvals.",
+    "Amazon Lex, a Lambda function per specialist, DynamoDB for conversations, and SNS for notifications.",
+    "SageMaker endpoints per specialist, API Gateway for routing, ElastiCache for sessions, and Lambda for approvals.",
+    "Strands Agents and AWS Agent Squad for orchestration, MCP for tool access, DynamoDB for memory and state, and Step Functions for approval workflows."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. Strands Agents provides multi-agent collaboration patterns (Swarm, Graph, Workflow) with native MCP integration for standardized tool access and integrates with Lambda and Step Functions; Agent Squad handles routing/delegation across specialist agents; DynamoDB provides durable long-lived memory; Step Functions supports human-approval (callback/task token) workflows.\nWhy others are wrong:\nA — One monolithic prompt cannot collaborate across specialists, has no tool access, and email is not an approval workflow.\nB — Lex is a conversational interface, not a multi-agent reasoning framework; SNS notifies but does not gate transactions.\nC — SageMaker endpoint per specialist is costly and unnecessary, and ElastiCache is not suited to durable multi-week memory."
+  },
+  {
    "question": "A company has a generative AI (GenAI) application that uses Amazon Bedrock to provide real-time responses to customer queries. The company has noticed intermittent failures with API calls to foundation models (FMs) during peak traffic periods. The company needs a solution to handle transient errors and provide detailed observability into FM performance. The solution must prevent cascading failures during throttling events and provide distributed tracing across service boundaries to identify latency contributors. The solution must also enable correlation of performance issues with specific FM characteristics. Which solution will meet these requirements?",
    "hint": "D2: FM API integration",
    "options": [
@@ -3256,6 +3284,24 @@
     0
    ],
    "explanation": "A is correct. Step Functions can orchestrate a human review step that pauses the workflow until a person approves. Telling an agent to be careful is not enforcement, an alarm after the decision comes too late, and a guardrail rewriting wording does not provide approval."
+  },
+  {
+   "question": "A retailer wants to switch among Claude, Titan, and Llama without application code changes. Operations must change models through configuration for new releases, cost goals, and model-specific rate limits during peaks. Which THREE services should be combined?",
+   "hint": "D2: Deployment",
+   "options": [
+    "AWS AppConfig",
+    "Amazon SageMaker Pipelines",
+    "Amazon API Gateway",
+    "AWS CloudFormation",
+    "AWS Lambda",
+    "Amazon EventBridge"
+   ],
+   "answer": [
+    0,
+    2,
+    4
+   ],
+   "explanation": "A, C and E are correct. AppConfig stores and safely deploys runtime configuration (active model ID, parameters) without code deploys, Lambda reads that configuration and invokes the selected Bedrock model, and API Gateway fronts the Lambda and provides per-stage/per-key throttling for rate limits.\nWhy others are wrong:\nB — SageMaker Pipelines orchestrates ML training/deployment workflows, not runtime request routing.\nD — CloudFormation changes need a stack update/deployment and are not a runtime configuration mechanism.\nF — EventBridge routes events; it does not provide config management or request-path throttling."
   },
   {
    "question": "A financial services company is developing a generative AI (GenAI) application that serves both premium customers and standard customers. The application uses AWS Lambda functions behind an Amazon API Gateway REST API to process requests. The company needs to dynamically switch between AI models based on which customer tier each user belongs to. The company also wants to perform A/B testing for new features without redeploying code. The company needs to validate model parameters like temperature and maximum token limits before applying changes. Which solution will meet these requirements with the LEAST operational overhead?",
@@ -6732,6 +6778,20 @@
    "explanation": "C is correct. Because the summaries are not time-sensitive, Amazon Bedrock batch inference (asynchronous jobs over many records) fits and is priced lower than on-demand, so it reduces cost versus one-by-one real-time calls.\nWhy others are wrong:\nA — Real-time per-entry calls pay full on-demand price for latency the workload does not need.\nB — Provisioned throughput is a committed hourly charge for reserved capacity; for a once-a-month overnight job it is the most expensive option.\nD — Auto scaling addresses burst capacity, not price, and Bedrock on-demand capacity is not something you scale this way; it does not lower the per-token cost."
   },
   {
+   "question": "A RAG application uses an Amazon OpenSearch Serverless vector collection as its Bedrock knowledge base store. Over several weeks, p95 retrieval latency has crept up although query volume is steady and continuous ingestion keeps running. Nobody noticed until users complained. Which operational practice would have detected this early AND is actually available for a Serverless collection?",
+   "hint": "D4: Monitoring",
+   "options": [
+    "Schedule a nightly _forcemerge on the vector index to consolidate segments, and alarm on its duration.",
+    "Create CloudWatch alarms on the AWS/AOSS metrics SearchRequestLatency, SearchRequestRate and SearchOCU (plus ingestion metrics such as IngestionRequestLatency and IngestionDocumentErrors) for the collection, and review the account's maximum OCU capacity settings when the alarms fire.",
+    "Resize the OpenSearch data nodes and change the EBS volume type whenever latency rises.",
+    "Enable slow-log publishing for the domain's data nodes and tune JVM heap size."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. OpenSearch Serverless publishes collection metrics in the AWS/AOSS namespace (SearchRequestLatency, SearchRequestRate, SearchRequestErrors, SearchOCU, IndexingOCU, IngestionRequestLatency, IngestionDocumentErrors and others) that can drive CloudWatch alarms. The service manages and tunes the collection automatically, so the customer-controlled levers are monitoring, OCU capacity limits, and index/query design. Note: the source's key proposed scheduled force-merge; AWS documents that force-merge operations are not supported on Serverless collections, so that key was incorrect.\nWhy others are wrong:\nA — Force-merge is not supported on OpenSearch Serverless collections (it is available on managed domains).\nC — Serverless has no customer-managed data nodes or EBS volumes; capacity is expressed in OCUs.\nD — Node-level slow logs and JVM heap tuning apply to managed domains, not Serverless collections."
+  },
+  {
    "question": "A company's generative AI application experiences highly variable traffic patterns with predictable daily peaks from 9 AM to 5 PM and minimal usage overnight. They currently use Bedrock on-demand throughput and want to reduce costs during peak hours while maintaining performance. Which approach should they implement?",
    "hint": "D4: Cost optimization",
    "options": [
@@ -7607,6 +7667,20 @@
     0
    ],
    "explanation": "A is correct. CloudWatch anomaly detection on token usage and latency catches unusual spikes quickly, and EventBridge with Lambda automatically routes traffic only among pre-approved model tiers whose evaluation baselines meet the factual-accuracy target, so cost and latency are controlled without breaking the 97% accuracy requirement.\nWhy others are wrong:\nB — Weekly review and manual shifting is not automated detection or response and cannot react to breaking-news spikes.\nC — Peak-sized provisioned capacity kept year-round is expensive and risks exceeding the $25,000 monthly limit.\nD — Disabling streaming and tuning concurrency does not detect or respond to anomalies or address cost."
+  },
+  {
+   "question": "A regulated insurer runs a claims-summarization assistant on Amazon Bedrock (Converse API). Auditors ask the team to prove, for any single request from last month, which IAM principal called the model, the exact prompt that was sent, and the exact text the model returned. Today only AWS CloudTrail is enabled. Which approach closes the gap with the LEAST custom code?",
+   "hint": "D4: Monitoring",
+   "options": [
+    "Keep CloudTrail as is; management and data events already record the full response body of every InvokeModel/Converse call.",
+    "Enable Amazon Bedrock model invocation logging to Amazon S3 and/or CloudWatch Logs (with text delivery enabled), and keep CloudTrail for API-level audit of who configured and called the service.",
+    "Enable AWS Config rules on the Bedrock service so that each model response is stored as a configuration item.",
+    "Create a CloudWatch metric filter on the Bedrock InvocationLatency metric and store the filtered datapoints for the retention period."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Amazon Bedrock model invocation logging collects full request data, response data and metadata (including identity.arn, input and output bodies) for Converse, ConverseStream, InvokeModel and InvokeModelWithResponseStream, and delivers it to S3 and/or CloudWatch Logs. It is disabled by default and must be enabled per Region. CloudTrail remains the control-plane/API audit trail (who called what) but is not the store for prompt and completion text.\nWhy others are wrong:\nA — CloudTrail records that an API call happened and by whom, not the model response body; payload capture is what invocation logging is for.\nC — AWS Config tracks resource configuration state, not inference payloads.\nD — InvocationLatency is a numeric runtime metric; it contains no prompt or response content."
   },
   {
    "question": "After a RAG release, complete-response p95 rises from 5 to 9 seconds while model invocation p95 stays at 3 seconds. Retrieval and a new reranker execute sequentially. Each service reports its own latency on a separate dashboard. Which instrumentation best distinguishes a reranking regression from slow retrieval on the affected requests?",
@@ -8659,6 +8733,20 @@
    "explanation": "A and B are correct. RAG with semantic chunking grounds summaries in source passages and keeps each model input small, helping latency and accuracy. Zero-shot CoT with explicit fact checking reduces fabricated details without extra infrastructure.\nWhy others are wrong:\nC — Guardrails cannot detect hallucination by matching patterns; the useful feature is the contextual grounding check, which this option does not describe.\nD — Raising temperature increases randomness and hallucination.\nE — Summarizing the full document in one pass is the current failing approach."
   },
   {
+   "question": "An e-commerce company must choose between several foundation models for a product-Q&A assistant. Selection criteria are quality (40%), cost (30%), latency (20%) and consistency (10%). The team has a 5,000-prompt test set but only a small pool of domain experts who can review responses. Which evaluation approach is MOST appropriate?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Pick the model with the best public benchmark scores and skip internal testing.",
+    "Run an Amazon Bedrock model evaluation using automatic metrics for screening, an LLM-as-a-judge job (built-in metrics with a judge model) for quality at scale, combine with cost and latency measurements, and reserve a human evaluation job (workteam) for the top candidates only.",
+    "Have human reviewers rate every response from every candidate model before any automated scoring.",
+    "Deploy all candidate models to production and let customers' purchasing behavior decide."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Bedrock supports LLM-as-a-judge evaluation, where an evaluator model scores a generator model's responses against built-in or custom metrics, plus human evaluation jobs using a workteam of reviewers. Using cheap automated/judge scoring for broad screening and limited human review for finalists covers the weighted criteria while respecting scarce expert time.\nWhy others are wrong:\nA — Public benchmarks do not reflect the company's own prompts, cost, or latency.\nC — Exhaustive human review exceeds the expert capacity and is slow and costly.\nD — Exposes customers to untested models and gives no controlled comparison."
+  },
+  {
    "question": "A customer-support agent built on Bedrock occasionally gives an answer that is fluent and confident but contradicts an earlier step in its own tool-use chain within the same conversation turn, such as citing an account balance different from the one its own database-lookup tool just returned. Which FM-specific troubleshooting technique is specifically designed to catch this internal-consistency failure? (Select all that apply.)",
    "hint": "D5: Troubleshooting",
    "options": [
@@ -8943,6 +9031,1206 @@
     0
    ],
    "explanation": "A is correct. Invocation logging captures the raw prompts and outputs, Logs Insights isolates the failing document patterns, and a test suite of those edge cases lets you fix the prompt with few-shot JSON examples and add strict schema validation so format drift is caught before processing. This addresses the root cause (prompt maintenance) and prevents recurrence.\nWhy others are wrong:\nB — Latency says nothing about output format, and swapping to a lower-latency model does not fix instruction-following.\nC — Model Monitor is for ML model drift and bias on SageMaker endpoints, and key-frequency drift alerts detect problems late without fixing the prompt.\nD — Raising temperature to 1.0 makes output less deterministic, so it is more likely to break the JSON format, not fix it."
+  },
+  {
+   "question": "An AI platform team runs Bedrock model evaluation jobs every sprint for four candidate foundation models, with job results written to Amazon S3. Product managers who do not use the AWS console want an interactive dashboard that compares the models side by side on each quality metric over time and lets them filter by task category. The team wants a managed, serverless solution with little custom front-end code. Which solution is best?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Catalog the S3 evaluation output with AWS Glue, query it with Amazon Athena, and build an Amazon QuickSight dashboard with per-metric bar charts and task-category filters.",
+    "Write a Lambda function that parses the results and renders PNG charts into an S3 bucket each sprint.",
+    "Host a Streamlit app on Amazon EC2 that reads the S3 files directly and is maintained by the team.",
+    "Give each product manager read access to the Bedrock console and ask them to open each evaluation job report."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Evaluation outputs in S3 can be crawled by AWS Glue and queried with Athena, and QuickSight provides managed, serverless interactive dashboards with filters and comparison charts for non-console users.\nWhy others are wrong:\nB — Static PNGs do not support filtering or interactive comparison and require ongoing custom code.\nC — A self-hosted EC2 app adds servers and a front end to build and maintain, contradicting the serverless low-code requirement.\nD — The console reports show one job at a time, are not a cross-model trend dashboard, and the managers do not use the console."
+  },
+  {
+   "question": "A document-classification service sends millions of short, well-defined requests per day to a large foundation model. Quality is good but cost is too high. A narrow task like this does not need the full capability of the large model. Which approach reduces per-request cost most while preserving quality on this task?",
+   "hint": "D2: Deployment",
+   "options": [
+    "Run continued pre-training on the large model with unlabeled company documents",
+    "Use Bedrock Model Distillation with the large model as teacher and a smaller model as student",
+    "Enable prompt caching on the classification prompt",
+    "Increase maxTokens and lower the temperature of the large model"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Amazon Bedrock Model Distillation uses a larger teacher model to generate responses for the team's prompts and fine-tunes a smaller student model from the same family on them, so the smaller model approaches the teacher's accuracy on the specific task at lower cost and latency.\nWhy others are wrong:\nA — Continued pre-training changes domain knowledge but the model stays large and expensive.\nC — Short requests have little repeated prefix to cache, and the large model is still billed for the rest.\nD — These parameters affect output length and variability, not the price of the model."
+  },
+  {
+   "question": "A SaaS company stores product catalog records, including structured attributes such as tenant ID, category and price, in Amazon Aurora PostgreSQL, and wants semantic search that also filters on those attributes with transactional consistency between attributes and embeddings. The team already operates Aurora and wants to avoid a separate vector database. Which TWO actions meet these requirements? (Select TWO.)",
+   "hint": "D1: Vector stores",
+   "options": [
+    "Enable the pgvector extension and store embeddings in a vector column alongside the relational attributes",
+    "Run similarity queries with SQL that combines a vector distance operator with WHERE clauses on tenant ID and category",
+    "Copy all embeddings into Amazon DynamoDB and join them to Aurora rows in application code",
+    "Move the structured attributes into Amazon S3 objects and filter them client-side after retrieving the nearest 10,000 vectors",
+    "Replace Aurora with an Amazon Neptune cluster because graph databases are required for vector search"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "A, B are correct. Aurora PostgreSQL supports the pgvector extension, so embeddings can live in the same table as relational attributes with the same transactional guarantees, and a single SQL query can combine vector similarity ordering with attribute filters, avoiding a separate vector database.\nWhy others are wrong:\nC — Splitting data across DynamoDB and Aurora loses transactional consistency and needs custom join logic.\nD — Filtering after retrieving a large candidate set is inefficient and can drop relevant results.\nE — Neptune is a graph database and is not required for vector search; replacing Aurora would remove the relational store the team already operates."
+  },
+  {
+   "question": "Business analysts at an insurer need to build and refine a workflow that retrieves policy passages from a knowledge base, calls a prompt, branches on a condition, and returns a response. They do not write code. The developers need the finished workflow to be versioned and callable from an application. Which service should they use?",
+   "hint": "D2: Enterprise integration",
+   "options": [
+    "Amazon Bedrock Flows with a flow version and alias that the application calls through InvokeFlow",
+    "AWS Step Functions state machines written in Amazon States Language by the analysts",
+    "A Lambda function written by developers each time the analysts change the logic",
+    "The Amazon Bedrock console playground with saved chats"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Amazon Bedrock Flows provides a visual builder in which prompt, knowledge base, condition, and other nodes are connected without code. You can create an immutable version and an alias of a flow, and applications call it with the InvokeFlow API using the alias.\nWhy others are wrong:\nB — It requires authoring ASL definitions and is not a prompt-oriented no-code builder for analysts.\nC — Every change needs developer work, so analysts cannot iterate on their own.\nD — Playgrounds are for experimentation and do not create a versioned workflow callable from an app."
+  },
+  {
+   "question": "A healthcare company uses an Amazon Bedrock guardrail with PII filters and denied topics for a production patient-education assistant. The safety team wants to tighten a denied topic definition and test it against sample conversations, but production traffic must not change behavior until the change is approved, and a rollback must be immediate if the new definition over-blocks. How should the guardrail be managed?",
+   "hint": "D3: Safety controls",
+   "options": [
+    "Test changes in the working draft, create a numbered guardrail version for approved settings, point production at that version, and roll back by pointing production at the previous version",
+    "Edit the guardrail used by production in place and monitor the block rate",
+    "Delete the guardrail and create a new one with the same name whenever a change is needed",
+    "Duplicate the denied topic text into the system prompt and remove the guardrail while testing"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. A guardrail has a working draft that can be edited and tested, and a numbered version is a snapshot of the settings. Production references the guardrail ID and a version in guardrailConfig, so draft changes do not affect it, and rollback is a switch back to the earlier version number.\nWhy others are wrong:\nB — Editing the guardrail that production calls (the working draft) changes live behavior with no approval gate and no instant rollback to a known-good snapshot.\nC — Recreating a guardrail changes its identifier and creates a window with no protection.\nD — A prompt-only rule is weaker than a guardrail and removing the guardrail leaves production exposed."
+  },
+  {
+   "question": "An enterprise has three separate agent applications: one built with the Strands Agents SDK, one that is a third-party IDE assistant, and one internal chat tool. All three must search the same Amazon Bedrock knowledge base. Today each team embeds its own boto3 retrieval code, which has caused inconsistent filters and result formatting. The architecture board wants a single, standardized way to expose retrieval that any MCP-capable client can discover and call, with centralized authentication and little custom server code. What should the developer do?",
+   "hint": "D2: Agents and tools",
+   "options": [
+    "Wrap the knowledge base Retrieve call in a Lambda function, register the function as a target of an Amazon Bedrock AgentCore Gateway, and have every client connect to the gateway as an MCP server",
+    "Give each team a copy of a shared Python library and require them to import it into their application code",
+    "Export the vector index to each application and let it run its own similarity search with a local library",
+    "Ask each application to call InvokeModel with the question and the relevant documents pasted into the prompt"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. AgentCore Gateway can turn an AWS Lambda function (or an API definition) into tools that are exposed through the Model Context Protocol, with inbound authorization handled by the gateway. One Lambda function that calls the Retrieve API therefore gives every MCP-capable client the same tool definition, filters and output shape without writing and operating a custom MCP server.\nWhy others are wrong:\nB — A shared library still has to be adopted and patched per application, is not discoverable by third-party MCP clients, and has no central authentication.\nC — Copying the index into each application duplicates data, drifts out of sync and removes central governance.\nD — Pasting documents in the prompt skips retrieval entirely, so there is no standardized search and the context limit is hit quickly."
+  },
+  {
+   "question": "A retail company serves semantic product search from an Amazon OpenSearch Service domain holding 150 million 1,024-dimension vectors in a k-NN index that uses the HNSW method. p99 query latency is 900 ms against a 250 ms target, and the data nodes are running out of memory because the HNSW graphs must be held in memory. The team can accept a small reduction in recall but cannot increase the instance count. Which combinations of actions will MOST improve query latency and memory pressure? (Select TWO.)",
+   "hint": "D4: Performance tuning",
+   "options": [
+    "Increase ef_construction and m, and reindex, to improve graph quality for faster queries.",
+    "Apply vector quantization (for example scalar or binary quantization) so that vectors use less memory per dimension.",
+    "Raise the number of replica shards so that every node holds a full copy of the index.",
+    "Disable the k-NN plugin circuit breaker so that more graphs can be loaded without evictions.",
+    "Lower the query-time ef_search value to trade a small amount of recall for fewer graph traversals per query."
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": "B, E are correct. Quantization shrinks the in-memory footprint of vectors and graphs, easing memory pressure without adding nodes. Lowering ef_search reduces the candidate list explored during HNSW search, which reduces latency at the cost of some recall, which the team accepts.\nWhy others are wrong:\nA — Higher ef_construction and m increase indexing cost and graph memory usage; they do not reduce memory pressure.\nC — More replicas multiply memory and storage needs, which the team cannot afford.\nD — The circuit breaker protects nodes from running out of memory; disabling it risks node failures and does not reduce memory use."
+  },
+  {
+   "question": "A telecom company sends customer-service chat transcripts to an Amazon Bedrock summarization workflow. Transcripts contain names, account numbers, phone numbers and email addresses. Compliance requires that these identifiers never reach the foundation model, but the summaries must still say, for example, that a placeholder customer called about a billing dispute. The team wants a managed service that identifies the sensitive spans and does not require training a model. Which pre-processing step should be added before the Bedrock call?",
+   "hint": "D1: Data processing",
+   "options": [
+    "Call Amazon Comprehend PII detection (DetectPiiEntities) on each transcript in an AWS Lambda function, replace the returned spans with typed placeholders, then send the redacted text to Bedrock",
+    "Send the transcripts to Bedrock first and instruct the model in the prompt to ignore any personal data",
+    "Use Amazon Comprehend sentiment analysis to filter out transcripts that contain negative customer sentiment",
+    "Train a custom Amazon SageMaker AI classifier to label whole transcripts as sensitive or not, and drop the sensitive ones"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Comprehend's PII detection returns entity types and character offsets that a Lambda function can replace with placeholders, so identifiers are removed before the data reaches the model while the content of the conversation stays usable. It is a managed API with no model training.\nWhy others are wrong:\nB — The identifiers would already have been sent to the model, violating the requirement.\nC — Sentiment is unrelated to the presence of identifiers.\nD — Whole-document classification drops entire transcripts and requires training effort, which loses summaries the business needs."
+  },
+  {
+   "question": "A team creates a SageMaker AI endpoint for a large model whose weights total about 140 GB in Amazon S3, stored as a single tar.gz archive. Endpoint creation keeps failing because the container does not pass its health check in time while the weights download and extract. Which change should the team make?",
+   "hint": "D2: Deployment",
+   "options": [
+    "Increase the model download and container startup health check timeouts on the variant and store the weights uncompressed in S3",
+    "Lower the autoscaling cooldown period on the endpoint",
+    "Raise the client SDK read timeout used by the application that calls InvokeEndpoint",
+    "Increase the initial instance count so that more instances download the weights in parallel"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Large models can need longer than the defaults to download and load. Raising ModelDataDownloadTimeoutInSeconds and ContainerStartupHealthCheckTimeoutInSeconds on the production variant, up to the documented maximum, gives the container time to start. Storing the weights uncompressed in S3 and declaring CompressionType None avoids the long extraction step.\nWhy others are wrong:\nB — Autoscaling cooldown affects scaling actions after the endpoint exists, not container startup.\nC — The failure happens while the endpoint is being created, before any client request is served.\nD — Each instance still downloads and extracts the full archive on its own, so each would hit the same timeout."
+  },
+  {
+   "question": "A React team wants a chat interface for a Bedrock-powered assistant. Users must sign in, conversation history must persist per user, and the team wants as little backend code as possible. Which approach is best?",
+   "hint": "D2: Enterprise integration",
+   "options": [
+    "Build API Gateway, Lambda, and DynamoDB by hand and write the chat components from scratch",
+    "Share the Bedrock console playground link with users",
+    "Use the Amplify AI kit with a declared conversation route and the AIConversation component",
+    "Create an Amazon Lex bot and embed it with an iframe"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. The AWS Amplify AI kit lets you declare a conversation route in the Amplify data schema, which handles authorization, message persistence, and model invocation, and provides ready-made React components such as AIConversation that connect to it.\nWhy others are wrong:\nA — This works but needs the most custom code, which the team wants to avoid.\nB — It has no per-user sign-in, persisted history, or custom interface.\nD — Lex is for intent-based bots and does not provide the generative chat route and history that the team needs."
+  },
+  {
+   "question": "A workflow asks an FM to return a JSON object with required fields. After a model update, some responses silently omit a field, and downstream systems fail hours later. The Bedrock runtime metrics (invocations, latency, token counts) look normal. The team wants to detect this class of problem within minutes and be alerted, without building a new monitoring platform. What should the developer do?",
+   "hint": "D4: Monitoring",
+   "options": [
+    "Add a Lambda verification step that validates each response against the JSON schema and emits a custom CloudWatch metric (for example with embedded metric format) for failures, then create a CloudWatch alarm on the failure rate",
+    "Create an alarm on the InvocationLatency metric because format errors always increase latency",
+    "Turn on model invocation logging to S3 and have an engineer read the logs each week",
+    "Increase the model's temperature so that it produces more varied output"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Output correctness is not visible in Bedrock's runtime metrics, so the application must measure it. A Lambda function can validate the schema, publish a custom metric (embedded metric format lets it do so from a log line), and a CloudWatch alarm on the failure rate notifies the team within minutes.\nWhy others are wrong:\nB — Latency does not correlate with a missing field, so the alarm would not fire.\nC — Weekly manual review is too slow for a minutes-level detection goal and does not alert.\nD — A higher temperature increases randomness and tends to make format errors more likely, not less."
+  },
+  {
+   "question": "A bank runs a customer-facing assistant on Amazon Bedrock. The application evaluates every user prompt and model response by calling the Amazon Bedrock ApplyGuardrail API with a guardrail that has content filters and denied topics. The compliance team must be notified within minutes if the share of evaluations on which the guardrail intervenes rises sharply, because that may indicate a prompt-injection campaign or a regression in the prompt template. The solution must not add code to the request path, must not increase inference latency, and must use fully managed services. Which approach meets these requirements?",
+   "hint": "D3: Safety controls",
+   "options": [
+    "Wrap the ApplyGuardrail call in an AWS Lambda function that counts guardrail interventions in memory and publishes a custom metric to Amazon CloudWatch on every request.",
+    "Enable Amazon Bedrock model invocation logging to Amazon S3 and run a daily Amazon Athena query that counts guardrail interventions, then email the results with Amazon SES.",
+    "Create an Amazon CloudWatch alarm on the InvocationsIntervened metric that Amazon Bedrock Guardrails publishes in the AWS/Bedrock/Guardrails namespace (compared against Invocations with metric math), and send alarm state changes to an Amazon SNS topic that the compliance team subscribes to.",
+    "Configure AWS Config to evaluate the guardrail resource and notify the compliance team when the guardrail configuration changes."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Amazon Bedrock Guardrails publishes runtime metrics to CloudWatch in the AWS/Bedrock/Guardrails namespace, including Invocations (requests to ApplyGuardrail) and InvocationsIntervened (invocations where the guardrail intervened). A CloudWatch alarm using metric math on the intervention ratio, wired to an SNS topic, gives near-real-time alerting with no code in the request path and no added latency.\nWhy others are wrong:\nA — Counting in Lambda memory adds code to the request path, loses counts across cold starts or concurrent execution environments, and duplicates a metric Bedrock already publishes.\nB — A daily Athena query cannot notify the team within minutes.\nD — AWS Config tracks configuration changes of resources, not the runtime rate of guardrail interventions."
+  },
+  {
+   "question": "Bedrock invocation logs delivered to CloudWatch Logs contain customer PII in prompts. Engineers need to run Logs Insights queries to troubleshoot, but most of them must not see raw PII, while a small security group must still be able to view the original values. Which TWO actions meet these requirements? (Select TWO.)",
+   "hint": "D5: Troubleshooting",
+   "options": [
+    "Enable KMS encryption on the log group",
+    "Apply a data protection policy to the log group to mask PII",
+    "Add a Bedrock Guardrail sensitive information filter to the log group",
+    "Grant the logs:Unmask permission only to the security group",
+    "Turn off invocation logging for all requests"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": "B, D are correct. A CloudWatch Logs data protection policy detects sensitive data in the log group and masks it in query results and log views. Only principals granted the logs:Unmask permission can see the original values, so granting it to the security group alone meets the requirement.\nWhy others are wrong:\nA — KMS encryption protects data at rest, but any authorized reader still sees the plaintext.\nC — Guardrails evaluate model inputs and outputs, and they do not redact stored CloudWatch logs.\nE — This removes the troubleshooting data that engineers need."
+  },
+  {
+   "question": "A company will expose a summarization capability to partner developers. Partners must receive a stable contract before the backend exists, generated SDKs and documentation, and automatic rejection of malformed requests before any Lambda or Bedrock call is made. Which approach meets these needs?",
+   "hint": "D2: Enterprise integration",
+   "options": [
+    "Write the Lambda function first and expose it through a Lambda function URL",
+    "Create IAM users for partners and let them call Bedrock InvokeModel directly",
+    "Define an OpenAPI specification, import it into API Gateway, and enable request validation before the Lambda integration",
+    "Publish a GraphQL schema in AWS AppSync with a Lambda resolver"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. An API-first approach starts with an OpenAPI definition. Importing it into Amazon API Gateway creates the REST API, request validators reject malformed requests at the gateway before invoking Lambda, and the definition drives SDK and documentation generation.\nWhy others are wrong:\nA — There is no contract-first definition, gateway request validation, or generated SDK.\nB — This exposes the model API and credentials with no stable contract or request validation.\nD — The requirement is a REST-style OpenAPI contract with generated SDKs; GraphQL changes the contract style."
+  },
+  {
+   "question": "A bank has seven customer-facing assistants that must share the same role definition, tone rules and a fixed response template (summary, next steps, disclaimer), with a few tenant-specific values such as product name and region. Today each team pastes the instructions into its own source code, and wording has drifted. The bank wants reviewed, versioned instructions that can be edited without changing application code structure, and wants tenant values filled in at runtime. What should the developer implement?",
+   "hint": "D1: Prompt management",
+   "options": [
+    "Keep one large instruction string in a shared S3 object and have each application concatenate user input to it without versioning",
+    "Ask each team to add the instructions to its own README so reviewers can see the wording",
+    "Create the system instructions and response template in Amazon Bedrock Prompt Management with {{variables}} for tenant values, create a numbered version after review, and have applications supply the variable values when invoking the prompt",
+    "Fine-tune a separate model for each tenant so that the instructions are stored in the model weights"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Prompt Management stores prompts that include a system prompt and variables written as {{name}}, supports creating immutable versions after review, and lets applications run a saved prompt by supplying values for the variables (for example through the Converse API with the prompt ARN and promptVariables). That gives one governed source of role, tone and template wording across all assistants.\nWhy others are wrong:\nA — An unversioned S3 string has no review snapshot, no rollback and no variable substitution, so drift continues.\nB — Documentation does not control runtime behavior and the wording would still be duplicated in code.\nD — Fine-tuning per tenant is expensive, slow to update, and makes small wording changes a training job."
+  },
+  {
+   "question": "A legal-services firm is running a PoC for a RAG assistant over 5,000 contract documents stored in Amazon S3. Stakeholders disagree on whether the assistant's answers are grounded in the contracts, and the project lead needs measurable evidence of retrieval and answer quality within two weeks. The team wants to compare two chunking configurations without writing a custom test harness. Which approach should the team use?",
+   "hint": "D1: Solution design",
+   "options": [
+    "Create two Amazon Bedrock knowledge bases with different chunking strategies, then run Amazon Bedrock RAG evaluation jobs on each using the same prompt dataset to compare retrieval and generation metrics such as correctness and context relevance",
+    "Create one knowledge base and ask five attorneys to try the assistant and report which configuration feels better",
+    "Index the contracts in Amazon OpenSearch Service with a custom analyzer and measure query latency only, since latency determines business value",
+    "Fine-tune a foundation model on the contracts and compare its answers with the base model by reading a sample of outputs"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Bedrock knowledge bases make it simple to stand up alternative chunking strategies, and Bedrock RAG evaluation jobs score retrieval and generated responses on a shared dataset, so groundedness and relevance can be compared quantitatively with no custom harness.\nWhy others are wrong:\nB — Subjective impressions from a few users with a single configuration cannot compare two chunking options or give measurable evidence.\nC — Latency alone says nothing about whether answers are grounded, which is the disputed question.\nD — Fine-tuning is a different solution pattern, is costly for a PoC, and manual reading of samples is not measurable validation of retrieval."
+  },
+  {
+   "question": "A professional-services firm stores 60,000 internal knowledge articles in one S3 bucket that is a data source of a single Amazon Bedrock knowledge base. Each article belongs to one department (finance, legal, hr, engineering). An internal portal authenticates employees through an identity provider, and retrieval results shown to an employee must only come from that employee's own department. The firm wants to keep one knowledge base and avoid per-department infrastructure. Which TWO actions should the developer take? (Select TWO.)",
+   "hint": "D1: Retrieval",
+   "options": [
+    "Add a metadata file named after each article with a .metadata.json suffix that contains a department attribute, and run a sync so the attribute is indexed with the chunks",
+    "Tell the foundation model in the system prompt to ignore chunks that do not belong to the user's department",
+    "Create one knowledge base and one vector store per department and route each user to a matching assistant deployment",
+    "Let the browser client pass any department value so that employees can switch departments by themselves",
+    "In the backend that calls the Retrieve API, derive the department from the verified identity token and add it as a metadata filter in the retrieval configuration"
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": "A, E are correct. Bedrock Knowledge Bases reads a .metadata.json file stored next to each source object and indexes its attributes alongside the chunks. The Retrieve API accepts a metadata filter in the retrieval configuration, so the trusted backend can apply the department from the verified token and the vector search returns only matching chunks, with one knowledge base.\nWhy others are wrong:\nB — Chunks from other departments would already be retrieved and sent to the model, so the restriction is not enforced and can be bypassed by prompt manipulation.\nC — This meets the goal but multiplies knowledge bases and vector stores, which the firm explicitly wants to avoid.\nD — Trusting a client-supplied value breaks the control, because users could request another department's content."
+  },
+  {
+   "question": "A help desk answers 85 percent of requests from a small set of FAQ topics. Cost is high because every request uses a large model. The team wants a small model to answer first and to escalate to a large model only when the small model's answer fails a business check, such as an invalid JSON schema or a low retrieval relevance score. Which design meets this need?",
+   "hint": "D2: Deployment",
+   "options": [
+    "Use a Bedrock prompt router and trust its routing decision",
+    "Send every request to the large model and enable prompt caching",
+    "Call the small model, validate its answer against the schema and retrieval score, and call the large model only on failure",
+    "Fine-tune the large model on the FAQ answers so that it becomes cheaper per call"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Model cascading calls a cheaper model first, checks the result against explicit criteria, and escalates to a larger model only when the check fails. A Lambda function or Step Functions workflow calling both models through the same Converse API can implement the check after the first response is produced.\nWhy others are wrong:\nA — A router decides before invocation based on the prompt and does not apply custom post-response checks such as schema validity.\nB — Every request still pays for the large model and caching only cuts the cost of repeated prefixes.\nD — Fine-tuning does not reduce the per-token price of the large model."
+  },
+  {
+   "question": "A startup fine-tuned an 8-billion-parameter model with a Llama architecture outside AWS. Traffic is spiky with long idle periods overnight. The team wants to serve the model from Amazon Bedrock, pay only while the model is actively handling requests, and avoid committing to hourly capacity. Which option fits?",
+   "hint": "D2: Deployment",
+   "options": [
+    "Import the model with Custom Model Import and invoke it on demand",
+    "Deploy to a SageMaker AI real-time endpoint with a minimum of one GPU instance",
+    "Purchase Provisioned Throughput for the imported model for the full year",
+    "Run the model on a Reserved Instance of Amazon EC2 behind an Application Load Balancer"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Bedrock Custom Model Import lets you bring weights of supported architectures and invoke them on demand. Billing is based on the number of model copies active in five-minute windows, and the model scales down when idle (with a cold start on the next request), so there is no commitment to hourly capacity.\nWhy others are wrong:\nB — A minimum of one instance is billed continuously, including the idle overnight hours.\nC — This is a commitment to hourly capacity, which the team wants to avoid.\nD — Reserved capacity is paid whether or not the model serves requests."
+  },
+  {
+   "question": "A retailer is prototyping a product-description generator. During the PoC, data scientists, a marketing lead and a compliance reviewer each need to iterate on prompts, compare outputs from several Bedrock models side by side and keep a record of which prompt version produced which result. The PoC must stay low-cost and must not require building a custom UI. Which TWO actions meet these requirements? (Select TWO.)",
+   "hint": "D1: Solution design",
+   "options": [
+    "Author the prompts in Amazon Bedrock Prompt Management and use its compare mode to view outputs from different models and variants side by side",
+    "Create prompt versions in Amazon Bedrock Prompt Management so each tested prompt is recorded as an immutable version that results can reference",
+    "Build a React web application backed by Amazon API Gateway and AWS Lambda for prompt editing and result comparison",
+    "Store prompts in a shared spreadsheet and call the models from each user's laptop with long-lived access keys",
+    "Purchase Provisioned Throughput for every candidate model so that comparisons are not affected by throttling"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "A, B are correct. Prompt Management provides a console workspace for creating prompts and comparing variants and models side by side with no custom UI, and prompt versions give a stable, referenceable snapshot for each tested prompt, which supports traceability during the PoC.\nWhy others are wrong:\nC — A custom application is the unnecessary development effort the PoC must avoid.\nD — A spreadsheet has no versioning of prompts tied to model runs, and long-lived access keys on laptops are a security anti-pattern.\nE — Provisioned Throughput adds committed cost that is not justified for low-volume prototype comparison."
+  },
+  {
+   "question": "A content team ships a new version of a summarization prompt every week. Leadership wants to catch quality regressions both before a version is promoted and after it is live. Which TWO practices provide that coverage? (Select TWO.)",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Skip pre-release checks because the previous version passed and only review user complaints",
+    "Judge quality only by whether the response latency fell",
+    "Run a fixed golden dataset against each candidate prompt version before promotion and compare scores with the current version, blocking promotion when the score drops",
+    "Delete older prompt versions once the new version is created so that nobody can compare them",
+    "Publish a per-prompt-version quality metric (such as verification pass rate) to CloudWatch and alarm on a drop against baseline, so a regression after release is detected"
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": "C, E are correct. A fixed golden dataset gives a repeatable pre-release comparison between a candidate and the current version, so regressions are blocked before promotion. A quality metric published per version to CloudWatch with an alarm detects regressions that only appear on real traffic after release.\nWhy others are wrong:\nA — Relying on complaints detects problems late and after users are affected.\nB — Latency says nothing about summary quality.\nD — Removing old versions destroys the baseline that regression testing needs."
+  },
+  {
+   "question": "An architecture group is writing a reference standard for production generative AI workloads, using the AWS Well-Architected Framework and its Generative AI Lens as the basis. The standard must make workloads easy to operate and auditable at the time of an incident. Which TWO components should the standard mandate? (Select TWO.)",
+   "hint": "D1: Solution design",
+   "options": [
+    "Amazon Bedrock model invocation logging to CloudWatch Logs or Amazon S3, so that prompts and responses can be inspected during investigations",
+    "Direct use of a single foundation model ID hard-coded in application source, to keep deployments simple",
+    "Amazon Bedrock Guardrails applied consistently to model invocations to enforce content and sensitive-information policies",
+    "Disabling all application logging of prompts to reduce storage costs",
+    "Separate AWS accounts for every individual prompt template"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "A, C are correct. Operational excellence and security guidance for generative AI calls for observability of model interactions, which Bedrock invocation logging provides, and for consistent safety controls, which Guardrails enforce centrally across applications.\nWhy others are wrong:\nB — Hard-coding a model ID reduces flexibility and makes model updates or fallbacks harder, which conflicts with the lens's guidance on managing model changes.\nD — Removing prompt logging eliminates the evidence needed to investigate incidents.\nE — Account-per-prompt-template is not a recommended practice and creates heavy overhead without addressing the stated goals."
+  },
+  {
+   "question": "A manufacturer lets technicians describe equipment faults in free text. The downstream Bedrock workflow needs structured fields: equipment model, part number, fault code and site name. The models and part numbers follow company-specific formats that Amazon Comprehend's built-in entity types do not recognize. The team has 3,000 labeled historical tickets and wants high consistency in extraction at low per-request cost. Which approach is BEST?",
+   "hint": "D1: Data processing",
+   "options": [
+    "Train an Amazon Comprehend custom entity recognition model on the labeled tickets and call it before the Bedrock workflow to extract the structured fields",
+    "Use Amazon Comprehend DetectEntities with the default entity types and map the results directly to the four fields",
+    "Run Amazon Comprehend key phrase extraction and pass all key phrases to the foundation model unfiltered",
+    "Increase the foundation model temperature so it infers part numbers more flexibly"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Comprehend custom entity recognition is trained on labeled examples to detect domain-specific entity types such as part numbers and fault codes, and inference through a managed endpoint or job is predictable and inexpensive per request relative to a large FM call.\nWhy others are wrong:\nB — The built-in entity types cover generic categories (such as person, organization, date) and would not identify company-specific part numbers.\nC — Key phrases are not typed fields, so they would not give structured output.\nD — Higher temperature increases randomness and reduces extraction consistency."
+  },
+  {
+   "question": "An insurer receives claim packets that contain scanned PDFs, photos of damage, and recorded call audio. It wants one managed capability that extracts structured fields in a defined schema from all of these file types, with minimal glue code, and triggers on file upload. Which solution should the team use?",
+   "hint": "D2: Enterprise integration",
+   "options": [
+    "Amazon Comprehend custom classification for every file type",
+    "Amazon Rekognition for the photos only, with manual review for documents and audio",
+    "Amazon Bedrock Data Automation with a custom blueprint invoked on S3 upload",
+    "Separate Amazon Textract, Amazon Transcribe, and image analysis services stitched together with custom code"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Amazon Bedrock Data Automation is a managed capability that extracts insights from documents, images, audio, and video, and custom blueprints define the structured output fields. It can be called asynchronously, for example from a function triggered by an S3 upload.\nWhy others are wrong:\nA — Comprehend analyzes text and does not process images or audio directly.\nB — This covers only one file type and leaves the other two manual.\nD — This can work but requires the extra service integration and schema-normalization code the team wants to avoid."
+  },
+  {
+   "question": "A company keeps product manuals in Amazon S3 and syncs them nightly into an Amazon Bedrock knowledge base that uses an Amazon OpenSearch Serverless vector store. After a recent parser change, some PDFs silently produced empty or truncated chunks, and answer quality dropped for days before anyone noticed. The team wants automated data quality validation of the vector store after every sync, with alerts when quality regresses, using managed services and minimal code. Which combination of actions meets these requirements? (Select TWO.)",
+   "hint": "D4: Monitoring",
+   "options": [
+    "After each ingestion job, call GetIngestionJob and publish the job statistics (such as failed and scanned document counts) as CloudWatch metrics with an alarm on failures or an unexpected drop in indexed documents.",
+    "Increase the OpenSearch Serverless maximum OCU setting so that chunks cannot be truncated.",
+    "Schedule an Amazon EventBridge rule that runs an AWS Lambda canary function which calls the Retrieve API with a fixed golden set of questions, checks that the expected source documents are returned, and publishes a recall score metric to CloudWatch.",
+    "Delete and fully rebuild the vector index every night so that stale or corrupt chunks never persist.",
+    "Rely on the guardrail contextual grounding check to detect that documents were truncated during ingestion."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "A, C are correct. Ingestion job statistics returned by GetIngestionJob expose counts of scanned, indexed and failed documents, so publishing them as metrics with alarms catches ingestion failures and unexpected drops. A scheduled canary that runs golden queries against Retrieve validates actual retrieval quality, catching silently empty or truncated chunks that do not raise ingestion errors.\nWhy others are wrong:\nB — OCU capacity affects throughput, not how documents are parsed into chunks.\nD — A nightly rebuild is costly, does not validate quality, and would re-create the same truncation after the parser issue.\nE — Contextual grounding checks evaluate model responses against provided source text at inference time; they do not validate ingestion output."
+  },
+  {
+   "question": "A financial services firm must be able to reconstruct, for regulators, exactly which prompts were sent to Amazon Bedrock models, which responses were returned, and which IAM principal made each call. Records must be retained for seven years and must be immutable so that no one, including administrators, can alter or delete them during retention. The firm wants the least custom development. Which solution meets these requirements?",
+   "hint": "D4: Monitoring",
+   "options": [
+    "Enable Bedrock model invocation logging to Amazon CloudWatch Logs with a seven-year retention setting and rely on IAM policies to prevent deletion.",
+    "Rely on AWS CloudTrail alone, because CloudTrail records the full prompt and response text of every model invocation.",
+    "Enable Bedrock model invocation logging to an Amazon S3 bucket with S3 Object Lock in compliance mode and a seven-year retention period, and keep AWS CloudTrail enabled to record the calling IAM principals.",
+    "Have the application write prompts and responses to an Amazon DynamoDB table with point-in-time recovery enabled."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Model invocation logging can deliver full request and response data to S3, and S3 Object Lock in compliance mode prevents any user, including the root user, from overwriting or deleting objects during the retention period. CloudTrail provides the API call history that identifies the calling principal.\nWhy others are wrong:\nA — IAM policies can be changed by administrators, so the logs are not immutable; the requirement says no one may alter them.\nB — CloudTrail records API call metadata such as the caller identity, not the full prompt and response bodies.\nD — This adds custom code in the request path, and DynamoDB point-in-time recovery does not make items immutable."
+  },
+  {
+   "question": "A publisher must summarize 2 million archived articles in the next week. Nobody waits on the results, the job can run in the background, and finance wants the lowest cost per token for this one-time workload. Which approach should the team use?",
+   "hint": "D2: Deployment",
+   "options": [
+    "Buy Provisioned Throughput with a six-month commitment sized for the peak",
+    "Call the on-demand InvokeModel API in a loop with retry logic",
+    "Submit the prompts as an Amazon Bedrock batch inference job reading from and writing to S3",
+    "Use cross-Region inference profiles to increase the on-demand quota"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Amazon Bedrock batch inference processes a large set of prompts from an S3 input file asynchronously and writes the results to S3, at a lower price than on-demand inference. It suits non-interactive bulk workloads.\nWhy others are wrong:\nA — A long commitment for a one-week job wastes money.\nB — On-demand pricing is higher than batch pricing and throttling quotas would slow the job.\nD — This raises throughput but does not lower the price per token."
+  },
+  {
+   "question": "A team serves traffic to three different foundation models through Amazon Bedrock and needs one visualization layer that compares the models both operationally (latency and token consumption per model) and by answer quality from weekly LLM-as-a-judge scores stored in S3. They prefer managed AWS services over building custom tooling. (Select TWO.)",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Use the Bedrock console Playground to send the same prompt to each model every week and screenshot the outputs.",
+    "Build a CloudWatch dashboard that graphs the AWS/Bedrock runtime metrics such as InvocationLatency, InputTokenCount, and OutputTokenCount, using the ModelId dimension to split by model.",
+    "Use AWS Cost Explorer to estimate latency per model from daily spend.",
+    "Query the S3 judge scores with Amazon Athena and visualize quality per model in Amazon QuickSight.",
+    "Use AWS CloudTrail event history to chart response quality by model."
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": "B, D are correct. Bedrock publishes runtime metrics to CloudWatch, with a ModelId dimension, so a CloudWatch dashboard covers latency and token consumption per model; Athena plus QuickSight is the managed way to visualize quality scores stored in S3.\nWhy others are wrong:\nA — Playground screenshots are manual, unrepresentative, and not a monitoring visualization.\nC — Cost Explorer reports spend, not latency or quality.\nE — CloudTrail records API activity and does not contain response quality information."
+  },
+  {
+   "question": "A support organization uses a Bedrock-powered assistant that accepts user questions. Users often send vague, misspelled or multi-part questions that lead to poor retrieval from a knowledge base. The team wants to improve input quality before retrieval. Which TWO steps are appropriate? (Select TWO.)",
+   "hint": "D1: Data processing",
+   "options": [
+    "Use a lightweight foundation model call to rewrite the user question into a clear, self-contained query (fixing spelling and splitting multi-part questions) before sending it to retrieval",
+    "Use an AWS Lambda function to normalize the text (trim whitespace, normalize Unicode, remove markup) before any model or retrieval call",
+    "Increase the maximum number of retrieved chunks to 100 so that poor queries still find results",
+    "Remove the knowledge base and place every document into the system prompt",
+    "Convert every user question into an image and use an embedding model for images"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "A, B are correct. Query rewriting with a small, fast model clarifies intent and can split compound questions, improving retrieval relevance, and a Lambda normalization step cheaply removes noise that harms embeddings and parsing.\nWhy others are wrong:\nC — Retrieving far more chunks increases cost and noise in the context rather than fixing the query.\nD — Placing every document into the system prompt exceeds practical context limits and raises cost and latency.\nE — Converting text to images does not improve a text question and makes retrieval worse."
+  },
+  {
+   "question": "A company stores vector embeddings for a Bedrock knowledge base in an Amazon Aurora PostgreSQL cluster that is encrypted with a customer managed AWS KMS key. Automated and manual Aurora snapshots are encrypted with the same key. During a cleanup, an engineer schedules the key for deletion with a 7-day waiting period, not realizing that the cluster and its snapshots still use it. The mistake is noticed on day 3. The company must preserve access to the cluster and all snapshots and must not re-encrypt data. What should a solutions architect do?",
+   "hint": "D3: Data privacy",
+   "options": [
+    "Wait for the waiting period to end, then restore the snapshots by using the AWS-managed aws/rds key, which can decrypt snapshots that were encrypted with deleted customer managed keys.",
+    "Create a new KMS key with the same alias and key policy and point the cluster to it, because the alias lets KMS decrypt data that was encrypted under the old key material.",
+    "Import the original key material into the pending-deletion key by using the key's import token to restore its use before the waiting period ends.",
+    "Cancel the key deletion before the waiting period ends, and then re-enable the key, because canceling deletion leaves the key in the Disabled state."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. A KMS key in the pending deletion state can be recovered by canceling the deletion before the waiting period ends. After cancellation the key is in the Disabled state, so it must be re-enabled before Aurora can use it. Once the key is actually deleted, data encrypted under it, including the cluster storage and snapshots, cannot be decrypted.\nWhy others are wrong:\nA — The aws/rds managed key cannot decrypt data encrypted under a different, deleted customer managed key.\nB — An alias is only a pointer to a key; a new key with the same alias has different key material and cannot decrypt existing data.\nC — Importing key material applies only to keys created with imported (EXTERNAL) origin and does not apply to rescue a standard key from pending deletion."
+  },
+  {
+   "question": "A team is standardizing the instruction framework for a multi-tenant support assistant. The framework must (1) define the assistant's role and output format once, (2) let tenants customize only specific values, and (3) guarantee that production always runs reviewed text that cannot change by accident while developers continue to experiment. Which TWO practices should the team adopt? (Select TWO.)",
+   "hint": "D1: Prompt management",
+   "options": [
+    "Author the role definition and response template as a Prompt Management prompt with variables for the tenant-specific values",
+    "Let production applications reference the working draft so that every edit is live immediately",
+    "Have production applications reference a specific created prompt version, and continue iterating in the draft",
+    "Copy the role definition into each tenant's application config so tenants can rewrite it",
+    "Store the template only in a developer's local notebook so that it cannot be changed by others"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "A, C are correct. A Prompt Management prompt can contain the system role, the response template and {{variables}} so tenants only supply values. A version is an immutable snapshot of the prompt, so production that references a version is unaffected while the working draft continues to be edited and tested.\nWhy others are wrong:\nB — The draft is mutable, so any edit would immediately reach production, which violates requirement 3.\nD — Tenants rewriting the role definition breaks requirements 1 and 2 and brings back drift.\nE — A private notebook gives no shared, governed or versioned source."
+  },
+  {
+   "question": "A Lambda function retrieves documents, calls Amazon Bedrock, and returns an answer. Some requests take 8 seconds. Engineers must see how much of each request is spent in retrieval, in the Bedrock call, and in application code, and must be able to search for slow requests of one customer tier. Which approach meets these requirements?",
+   "hint": "D5: Troubleshooting",
+   "options": [
+    "Turn on Bedrock model invocation logging and compare timestamps",
+    "Enable Lambda active tracing, instrument the SDK clients, and add the customer tier as an X-Ray annotation",
+    "Create a CloudWatch alarm on the Lambda Duration metric",
+    "Review AWS CloudTrail events for the function"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Enabling active tracing on the Lambda function and instrumenting the AWS SDK clients produces an X-Ray trace with a subsegment for each downstream call, including Bedrock and the retrieval store, so time can be attributed per step. Annotations are indexed, so adding the customer tier as an annotation lets engineers filter traces.\nWhy others are wrong:\nA — It records the model call but not the time spent in retrieval or application code.\nC — An alarm tells you that duration is high but not how it is divided across steps.\nD — CloudTrail records API activity, not the latency breakdown of a request."
+  },
+  {
+   "question": "A logistics company receives shipment queries from email, a mobile app and an EDI feed. Inputs vary in language, casing, embedded HTML, inconsistent date formats and abbreviations. A Bedrock-based agent answers poorly and inconsistently on this raw input. The company wants to improve input quality with the least cost and latency, and the transformations required are deterministic (strip HTML, normalize Unicode and whitespace, convert dates to ISO 8601, expand a known abbreviation list). Which design is MOST appropriate?",
+   "hint": "D1: Data processing",
+   "options": [
+    "Add an AWS Lambda function in front of the agent that performs the deterministic normalization, and use the FM only for the ambiguous free-text interpretation",
+    "Call a large foundation model on every input to rewrite it into clean text before the agent processes it",
+    "Use Amazon Comprehend custom entity recognition to normalize dates and strip HTML",
+    "Store all raw inputs in Amazon S3 and normalize them in a nightly AWS Glue job before the agent can use them"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Deterministic cleanup is cheapest and fastest in code, and a Lambda function can run synchronously on each request. Reserving FM calls for genuinely ambiguous language avoids extra tokens, cost and latency.\nWhy others are wrong:\nB — An extra large-model call per input adds latency and cost for work that plain code does reliably and consistently.\nC — Entity recognition extracts entities; it does not strip HTML or reformat dates.\nD — A nightly batch job cannot serve real-time queries, so inputs would remain raw when the agent receives them."
+  },
+  {
+   "question": "A prompt engineer is refining a claims-triage prompt in Amazon Bedrock Prompt Management. They want to test three candidate wordings, each with different inference parameters and one with a different model, against the same test inputs, view the outputs side by side, and then freeze the winner so that production applications reference an immutable snapshot. Which steps accomplish this with the least tooling?",
+   "hint": "D1: Prompt management",
+   "options": [
+    "Store each wording as a separate text file in S3 and compare outputs with a script.",
+    "Edit the single draft prompt for each wording, run it in the playground, and have the application always use the draft.",
+    "In the prompt builder, create variants of the prompt, use the compare feature to run the variants side by side on the same test values, and then create a version of the winning prompt for the application to reference.",
+    "Create three separate Bedrock agents with different instructions and compare their traces."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Prompt Management supports multiple variants of a prompt, each with its own model and inference configuration, a side-by-side comparison on shared test variable values, and creating immutable versions that applications can reference.\nWhy others are wrong:\nA — This replicates versioning and comparison manually and loses Prompt Management features.\nB — The draft is mutable, so production would change whenever someone edits it, and comparison is sequential rather than side by side.\nD — Agents add orchestration overhead and are unrelated to comparing prompt wordings on test inputs."
+  },
+  {
+   "question": "A company keeps its engineering runbooks in a Confluence Cloud wiki with roughly 20,000 pages that are edited every day. The platform team must give a Bedrock-based support assistant grounded answers from the wiki. Requirements: new and edited pages must appear in answers within 24 hours, the team will not maintain custom crawlers or export jobs, and re-processing unchanged pages on every refresh must be avoided to control embedding cost. Which solution meets these requirements with the LEAST operational overhead?",
+   "hint": "D1: Retrieval",
+   "options": [
+    "Write a Lambda function that exports every Confluence page to S3 as HTML each night, and point an S3 data source of a knowledge base at the bucket",
+    "Create an Amazon Bedrock Managed Knowledge Base with the native Confluence connector and a daily sync schedule, so that each sync processes only added, changed or deleted pages",
+    "Fine-tune a foundation model on the full wiki each week and invoke the tuned model without retrieval",
+    "Use the web crawler data source against the public Confluence URL and recreate the knowledge base every night so that no stale chunks remain"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Amazon Bedrock Managed Knowledge Bases include a native Confluence connector (new Confluence connectors are no longer supported on customer-managed knowledge bases from September 30, 2026), and Bedrock manages ingestion and storage. Syncing is incremental, so only added, modified or deleted documents are processed and unchanged pages are not re-embedded, and a built-in daily sync schedule meets the 24-hour freshness goal with no custom code.\nWhy others are wrong:\nA — It works but the team must build, host and monitor the export Lambda, which violates the no-custom-export requirement.\nC — Fine-tuning does not give live, attributable knowledge, is slow and costly, and is always stale relative to daily edits.\nD — The web crawler is meant for publicly reachable web pages, and recreating the knowledge base nightly re-embeds all 20,000 pages every time, defeating the cost goal."
+  },
+  {
+   "question": "A retail company has several applications that retrieve product knowledge from an Amazon Bedrock knowledge base backed by Amazon OpenSearch Serverless. Finance has asked the team to evaluate moving the vector store to Amazon Aurora PostgreSQL with pgvector to consolidate databases. The platform team requires that the migration require no changes in the calling applications, and that all callers continue to use one consistent request format for queries, result counts and metadata filters. Which TWO actions satisfy these requirements? (Select TWO.)",
+   "hint": "D2: Agents and tools",
+   "options": [
+    "Have every application send native OpenSearch query DSL to the collection endpoint",
+    "Keep all applications calling the knowledge base Retrieve API with the knowledge base ID, instead of calling the vector store directly",
+    "Rewrite each application to run SQL similarity queries against Aurora using pgvector operators",
+    "Pin each application to the embedding model through an application-side configuration file and skip the knowledge base",
+    "Create a new knowledge base that uses the Aurora vector store, re-ingest the data sources, and switch the knowledge base ID used by the applications"
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": "B, E are correct. The Retrieve API gives callers the same request and response shape (query text, numberOfResults, metadata filters) regardless of which supported vector store backs the knowledge base. A knowledge base is configured with one vector store, so the migration is done by creating a new knowledge base on Aurora, re-ingesting the data sources and pointing callers at the new ID; the application code does not change.\nWhy others are wrong:\nA — Native query DSL couples every application to OpenSearch and would break after the move.\nC — Direct SQL couples every application to Aurora and requires rewriting all callers, the opposite of the requirement.\nD — Bypassing the knowledge base removes the standardized access layer and leaves each application to manage embeddings and search on its own."
+  },
+  {
+   "question": "A publisher uses an Amazon Bedrock foundation model to draft article summaries. Editors want a repeatable weekly quality assessment of 1,000 generated summaries covering relevance to the source, logical coherence, readability, and adherence to an in-house style guide (for example, no first-person voice). No labeled reference summaries exist, the team cannot staff human reviewers for every run, and the solution should require minimal custom infrastructure. Which approach meets these requirements?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Run an automatic model evaluation job that computes BERTScore and F1 against reference summaries.",
+    "Run a Bedrock model evaluation job that uses LLM-as-a-judge with the built-in relevance and logical coherence metrics, plus custom metrics whose rubrics encode readability and the style guide.",
+    "Create a human-based evaluation job with a work team and rate every summary on every weekly run.",
+    "Attach a Bedrock guardrail with the contextual grounding check and treat blocked responses as low quality."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Bedrock model evaluation supports LLM-as-a-judge jobs with built-in metrics such as relevance and logical coherence, and also lets you define custom metrics with your own rubric, so readability and style-guide adherence can be scored without reference answers or human reviewers.\nWhy others are wrong:\nA — BERTScore and F1 compare output to reference texts, which do not exist here, and they do not capture a custom style rule.\nC — Human evaluation of every summary every week is slow and costly, which violates the no-reviewer-staffing constraint.\nD — Contextual grounding checks only grounding and relevance at inference time; it does not score coherence, readability, or style adherence."
+  },
+  {
+   "question": "A governance team already has an Amazon QuickSight dashboard that visualizes nightly LLM-as-a-judge quality scores for a production Bedrock application, backed by Athena over S3. Executives want a summary of the dashboard delivered to their inboxes every Monday morning, and the data must be refreshed before delivery. The team wants no custom code and no new infrastructure. Which approach should they choose?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Create an EventBridge schedule that invokes a Lambda function to screenshot the dashboard and send it with Amazon SES.",
+    "Export the data to CSV each Monday and email it from a shared mailbox.",
+    "Share the CloudWatch console link and ask executives to bookmark it.",
+    "Configure a scheduled QuickSight email report for the dashboard, and schedule the SPICE dataset refresh (or use direct query) so the data is current before delivery."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. QuickSight supports scheduled email reports for dashboards to subscribed readers and scheduled dataset refreshes, which meets the weekly delivery requirement with no code or extra infrastructure.\nWhy others are wrong:\nA — This builds and maintains custom Lambda and SES code, violating the no-custom-code constraint.\nB — A manual weekly export is not automated reporting.\nC — A CloudWatch link is not a delivered report, and the quality scores live in the QuickSight dataset, not in a CloudWatch dashboard."
+  },
+  {
+   "question": "A financial-services company has eight teams building generative AI workloads on AWS. Architecture review boards want every workload reviewed against the same set of generative AI specific best practices across the pillars (operational excellence, security, reliability, performance efficiency, cost optimization and sustainability), and want findings tracked as improvement items per workload. The company wants to use an AWS-provided mechanism rather than maintain its own questionnaire. What should the architects do?",
+   "hint": "D1: Solution design",
+   "options": [
+    "Define each workload in the AWS Well-Architected Tool and apply the Generative AI Lens, then answer its questions and track resulting improvement items",
+    "Run AWS Trusted Advisor checks on each account, because Trusted Advisor covers generative AI design practices",
+    "Write an internal checklist in a wiki based on the general AWS Well-Architected Framework whitepapers only, and have each team self-attest",
+    "Enable AWS Config conformance packs for Amazon Bedrock, since they assess architecture design against the pillars"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. The AWS Well-Architected Tool supports lenses, and the Generative AI Lens adds generative AI specific questions and best practices on top of the framework pillars. Workloads reviewed in the tool keep answers and improvement items per workload, giving a consistent, AWS-provided review.\nWhy others are wrong:\nB — Trusted Advisor performs account-level checks, not a design review against the Generative AI Lens.\nC — A self-maintained checklist is what the company wants to avoid and would miss the generative AI specific guidance in the lens.\nD — AWS Config conformance packs evaluate resource configuration compliance, not architectural design practices across the pillars."
+  },
+  {
+   "question": "A platform team at a healthcare company wants all product teams to build Bedrock-based applications the same way: each application must use an approved Guardrail, a VPC interface endpoint for Bedrock, encrypted logging of invocations and a standard IAM boundary. Teams currently copy and modify infrastructure templates, causing drift. The platform team wants teams to self-serve compliant stacks and receive updates when the standard changes, with minimal central ticket handling. Which solution BEST meets these requirements?",
+   "hint": "D1: Solution design",
+   "options": [
+    "Publish the standard architecture as a versioned product in AWS Service Catalog, defined in an infrastructure as code template that includes the guardrail, endpoint, logging and IAM boundary, and have teams launch it from their portfolio",
+    "Email the approved CloudFormation template to team leads each quarter and ask them to merge changes manually",
+    "Grant every team AdministratorAccess in a sandbox account and run a monthly audit script to find non-compliant resources",
+    "Create a single shared Bedrock application in the platform account and have all teams send requests through one IAM role"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Service Catalog lets administrators publish versioned, governed infrastructure as code products that teams launch on their own, so the standard components are consistent and updates are delivered as new product versions without central ticket handling.\nWhy others are wrong:\nB — Manual emailing and merging is exactly the copy-and-modify pattern that produces drift.\nC — Broad admin rights plus after-the-fact auditing detects drift late rather than preventing it, and gives no standard component reuse.\nD — A single shared role removes per-team isolation and attribution and is not a reusable standardized component."
+  },
+  {
+   "question": "A lender is building a loan-underwriting assistant that follows a ReAct pattern: the model reasons about the next step, calls one of five existing Lambda tool functions, reads the result, and repeats until it can decide. Auditors require that every thought, action, and observation be recorded per run, the loop must stop after 8 iterations, runs can last up to 20 minutes, and the team does not want to manage servers or write loop-control code inside a function. Which design meets these requirements?",
+   "hint": "D2: App patterns",
+   "options": [
+    "A single Lambda function that runs the reason-act loop in a while statement and logs each step to CloudWatch",
+    "An Express Step Functions workflow with a Task state for the model, a Choice state for tool routing, and an iteration counter",
+    "A Standard Step Functions workflow with a Bedrock Task state for reasoning, a Choice state that routes to tool Lambdas, and an iteration counter in the state",
+    "One prompt that instructs the model to write out its reasoning and simulate the results of each tool call before answering"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. A Standard workflow gives a durable, auditable execution history of every state transition with its input and output (retrievable for 90 days after the run closes), runs up to one year, and can express the loop declaratively: a Task state invokes the model through the optimized Amazon Bedrock integration, a Choice state routes to the matching tool Lambda or to the final answer, and a counter in the state caps iterations at 8.\nWhy others are wrong:\nA — Lambda is limited to 15 minutes so 20-minute runs fail, and the loop control and audit logging would be custom code inside the function.\nB — Express workflows run for at most 5 minutes, which breaks the 20-minute requirement; they are designed for short, high-volume, idempotent workloads and need CloudWatch Logs configured to see execution history.\nD — The model would invent tool results instead of calling the real Lambda functions, and no per-step action or observation would exist for auditors."
+  },
+  {
+   "question": "Operations teams see bursts of ThrottlingException and timeout errors across a generative AI application that uses Lambda, API Gateway, and Bedrock. On-call engineers want an assistant that analyzes the account's CloudWatch metrics, logs, and traces for the affected resources and proposes likely root-cause hypotheses. Which capability meets this need?",
+   "hint": "D5: Troubleshooting",
+   "options": [
+    "CloudWatch investigations (generative AI-powered) started from the alarm or affected resource",
+    "A chat in the Amazon Bedrock playground with the error text pasted in",
+    "AWS Trusted Advisor service limit checks",
+    "Amazon Q Business with the application's source repository as its data source"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. CloudWatch investigations is a generative AI-powered assistant that scans telemetry such as metrics, logs, deployment events, and X-Ray traces for the resources tied to an alarm, metric, or Logs Insights query, and surfaces suggestions and root-cause hypotheses, which is what the on-call team needs.\nWhy others are wrong:\nB — The model sees only the pasted text and cannot gather telemetry from the account's resources.\nC — Trusted Advisor reports on best-practice checks and does not investigate runtime error bursts.\nD — Q Business answers from indexed enterprise content and does not analyze live operational telemetry."
+  },
+  {
+   "question": "A law firm is choosing between two Bedrock foundation models for drafting clause summaries. Only the firm's own attorneys are permitted to read the sample contract excerpts, and the firm wants those attorneys to compare the two models' answers using a Likert scale and thumbs up/down, with results aggregated automatically into a report. The firm wants to avoid building a custom annotation tool. Which solution is the best fit?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Publish a thumbs up/down widget in the production app and aggregate the counts in Amazon CloudWatch custom metrics.",
+    "Run a Bedrock LLM-as-a-judge evaluation job and ask the judge model to emulate attorney preferences.",
+    "Create a Bedrock human-based model evaluation job that uses the firm's own work team, with a Likert scale or thumbs up/down rating method on the two models.",
+    "Create a human evaluation task for a public crowd workforce so that results arrive faster."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Bedrock human-based evaluation jobs let you bring your own work team and choose rating methods such as Likert scale or thumbs up/down, then produce an aggregated report, so no custom annotation tooling is needed and the content stays with authorized staff.\nWhy others are wrong:\nA — Production widget feedback is not a controlled side-by-side comparison of two candidate models on a fixed sample, and it requires custom build-out.\nB — A judge model is automated and cannot substitute for the attorneys' expert judgment that the firm explicitly wants.\nD — A public crowd workforce would expose confidential contract excerpts to people who are not authorized to read them."
+  },
+  {
+   "question": "A team promotes a Bedrock Flows workflow from testing to production. The application must keep using a stable identifier while the team ships improvements, and a prompt node must not return unsafe content. Which TWO actions should they take? (Select TWO.)",
+   "hint": "D2: Enterprise integration",
+   "options": [
+    "Have the application invoke the working draft of the flow so changes appear immediately",
+    "Publish an immutable flow version and have the application call a flow alias that points to it",
+    "Share the flow builder's console link with end users",
+    "Configure a Bedrock Guardrail on the prompt node",
+    "Embed an AWS access key in the browser app to call InvokeFlow"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": "B, D are correct. Creating an immutable flow version and pointing a flow alias at it gives the application a stable alias to call, and moving the alias to a new version rolls out or rolls back changes. Adding a guardrail to the prompt node applies the configured content filters to that node's model calls.\nWhy others are wrong:\nA — The draft changes as people edit it, so production would be unstable and untested edits could go live.\nC — Console access is for builders and is not an application interface.\nE — Long-term keys in client code are insecure; calls should use short-lived credentials."
+  },
+  {
+   "question": "Users of an HR assistant built on Amazon Bedrock Knowledge Bases complain that answers are sometimes incomplete or contain claims not found in the policy documents. The team must determine whether the problem is in the retrieval step or in the generation step, using managed evaluation capabilities and a single golden dataset with ground-truth responses. (Select TWO.)",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Increase the maximum output tokens of the generator model and re-test manually.",
+    "Run a retrieve-only evaluation job and review context relevance and context coverage to judge the retrieval step.",
+    "Enable CloudTrail data events for the knowledge base and count Retrieve calls.",
+    "Run a retrieve-and-generate evaluation job and review faithfulness and correctness to judge whether the generator stays grounded in the retrieved context.",
+    "Delete and re-ingest the data source, then assume the issue is resolved if the sync status is complete."
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": "B, D are correct. A retrieve-only job isolates retrieval quality through context relevance and context coverage, while a retrieve-and-generate job scores the final answer with metrics such as faithfulness and correctness, so together they locate whether the defect is in retrieval or generation.\nWhy others are wrong:\nA — Changing output length does not diagnose the root cause and may not affect hallucinated claims.\nC — CloudTrail call counts show usage, not the quality of retrieved or generated content.\nE — A completed sync only confirms ingestion finished; it provides no evidence of retrieval or answer quality."
+  },
+  {
+   "question": "A telecom support assistant built on Anthropic Claude models in Amazon Bedrock receives about 70 percent simple account questions and 30 percent complex troubleshooting questions. Today every request goes to the largest Claude model. A two-person team wants to cut cost while keeping answer quality, without training or hosting a classifier. Which approach meets these requirements?",
+   "hint": "D2: App patterns",
+   "options": [
+    "Train a complexity classifier in SageMaker AI and route requests to different models from a Lambda function",
+    "Enable cross-Region inference profiles so Bedrock spreads requests across Regions",
+    "Keep the largest model and enable prompt caching on the system prompt",
+    "Create a configured Amazon Bedrock prompt router that pairs two Claude models with a fallback model and use the router ARN as the model ID in the Converse call"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. Amazon Bedrock Intelligent Prompt Routing predicts, for each request, the response quality of each model in the router and forwards the request to the model that gives the best quality at the lowest cost. The default routers cover only Amazon Nova and Meta Llama models, so for Claude the team creates a configured prompt router with two Claude models, a fallback model, and a response quality difference threshold, then invokes it by its ARN in place of a model ID. No classifier has to be built, trained, or hosted.\nWhy others are wrong:\nA — This works but requires data labeling, training, and hosting, which the two-person team wants to avoid.\nB — Cross-Region inference improves throughput and resilience but does not choose a cheaper model for simple prompts.\nC — Caching reduces cost of repeated prefixes but still sends every request to the most expensive model."
+  },
+  {
+   "question": "A logistics company runs a multi-agent system built with the Strands Agents SDK on Amazon Bedrock AgentCore Runtime. A supervisor agent delegates to three specialist agents, each of which calls several tools through an AgentCore Gateway. Users report intermittent 20-second responses. The operations team needs to identify which agent hand-off or tool call causes the delay, establish baseline latency and call counts per tool, and do so without writing a custom tracing framework. Which solution meets these requirements?",
+   "hint": "D4: Monitoring",
+   "options": [
+    "Enable Amazon Bedrock model invocation logging and compare the timestamps of the model calls in each log record.",
+    "Use Amazon Bedrock AgentCore Observability by instrumenting the agents with OpenTelemetry (AWS Distro for OpenTelemetry) so that traces, spans and metrics for agent steps and tool calls appear in Amazon CloudWatch, and use the span durations to build per-tool baselines.",
+    "Add print statements around every tool call and search the container output in Amazon S3 with Amazon Athena.",
+    "Create an AWS Config rule for each tool that flags latency greater than five seconds."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. AgentCore Observability collects OpenTelemetry-compatible traces, spans and metrics for agent runs, including tool invocations, and surfaces them in CloudWatch. Span durations and counts per tool give latency baselines and show which hand-off in the multi-agent chain is slow.\nWhy others are wrong:\nA — Invocation logs cover model calls only; they do not show tool execution time or agent-to-agent hand-offs.\nC — Ad hoc print statements are a custom tracing effort with no correlated trace across agents.\nD — AWS Config evaluates resource configuration, not runtime latency of tool calls."
+  },
+  {
+   "question": "A legal-research firm runs a RAG application over 40 million contract clauses in an Amazon OpenSearch Service domain. Evaluation shows that pure k-NN search misses queries that contain exact clause numbers and defined terms, while pure BM25 misses paraphrased questions. The relevance team has determined that lexical scores should contribute 30 percent and semantic scores 70 percent of the final score, and the two score distributions are on different scales. The firm wants to tune these weights without changing the application's embedding model. Which solution meets these requirements?",
+   "hint": "D4: Performance tuning",
+   "options": [
+    "Use an OpenSearch hybrid query that combines a match query and a neural or knn query, and configure a search pipeline with a normalization processor that normalizes both score sets and combines them with weights of 0.3 and 0.7.",
+    "Run two separate searches in the application, add the raw BM25 and k-NN scores multiplied by 0.3 and 0.7, and sort the combined list.",
+    "Increase the k-NN k parameter to 500 so that lexical matches are included among the semantic candidates, and let the vector scores decide the ranking.",
+    "Rebuild the index with a larger ef_construction value so that exact clause numbers become closer in the vector space."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. OpenSearch hybrid search runs lexical and vector sub-queries together, and a search pipeline normalization processor normalizes each sub-query's scores (for example min-max) and combines them with configurable weights, which solves the scale mismatch and lets the team tune the 30/70 split without changing embeddings.\nWhy others are wrong:\nB — Adding raw BM25 and vector scores ignores the different scales, so the weights do not express the intended 30/70 contribution, and it adds client-side logic and a second round trip.\nC — A larger k only retrieves more vector candidates; it does not introduce lexical matching or weighting.\nD — ef_construction affects graph build quality and indexing cost, not exact-term matching or score fusion."
+  },
+  {
+   "question": "A developer is building a customer assistant on the Amazon Bedrock Converse API. Many user messages are small talk or arithmetic that need no documents, while others need facts from a vector index. The team wants the model itself to decide per turn whether a vector search is needed, and wants to avoid running a search on every message to keep latency and cost low. How should the vector search be integrated?",
+   "hint": "D2: Agents and tools",
+   "options": [
+    "Always run the similarity search first and append the top results to every prompt, because the model ignores irrelevant context",
+    "Fine-tune the model so that it memorizes the contents of the vector index",
+    "Define a search tool in the toolConfig of the Converse request. When the response has stopReason tool_use, run the search in application code and send the result back in a toolResult content block",
+    "Configure the model to execute the vector query directly against the database by providing it with database credentials in the prompt"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. With function calling in Converse, the developer declares tools in toolConfig, and the model returns a toolUse block when it decides a tool is needed. The application executes the search (for example a Retrieve call) and returns the output as a toolResult, so the search runs only on the turns that need it.\nWhy others are wrong:\nA — It runs retrieval on every turn, adding latency and cost for small talk, and irrelevant context can still degrade answers.\nB — Fine-tuning does not keep a changing index current and does not provide a standardized access path.\nD — Foundation models cannot execute queries themselves, and putting credentials in a prompt is a security failure."
+  },
+  {
+   "question": "A retailer uses different foundation models for product descriptions, support replies, and image captions. Product owners want to change which model serves each task after an evaluation, test the change on 10 percent of traffic first, and roll back in minutes without redeploying code. Which design meets these requirements?",
+   "hint": "D2: App patterns",
+   "options": [
+    "Hard-code the model ID per task and redeploy the Lambda functions for every change",
+    "Store the task-to-model mapping in AWS AppConfig and have the Lambda function pass the configured model ID to the Converse API",
+    "Create a Route 53 weighted record per model and point the application at the record names",
+    "Fine-tune a single model on all three tasks so that no routing is needed"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. The Converse API gives a consistent request format across models, so the task-to-model mapping can live outside the code. Storing it as an AWS AppConfig configuration or feature flag with a gradual deployment strategy lets the team shift a percentage of traffic to a new model and roll back automatically or manually without a code deploy.\nWhy others are wrong:\nA — Every change needs a deployment, and there is no built-in gradual rollout or quick rollback.\nC — Route 53 weights balance DNS answers for endpoints; Bedrock model selection is a parameter of the API call, not a hostname.\nD — This ignores the requirement to pick specialized models per task and to test model changes gradually."
+  },
+  {
+   "question": "An insurer runs a proprietary document management system (DMS) that has no prebuilt Amazon Bedrock Knowledge Bases connector. The DMS can call a webhook whenever a policy document is created, updated or deleted. The compliance team requires that a change be searchable by the claims assistant within minutes, and the architecture team does not want to copy every document into an S3 staging bucket or run full re-scans. Which approach should the developer use?",
+   "hint": "D1: Retrieval",
+   "options": [
+    "Run a StartIngestionJob call every minute on an S3 data source and have the DMS bulk-export all documents to the bucket every minute",
+    "Replace the knowledge base with a fine-tuned model that is retrained whenever the DMS sends a webhook",
+    "Store the documents in the system prompt of the claims assistant and refresh the prompt when the webhook fires",
+    "Create a knowledge base with a custom data source, and have a webhook-triggered Lambda function call IngestKnowledgeBaseDocuments for changed documents and DeleteKnowledgeBaseDocuments for removed ones"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. A custom data source lets an application ingest and delete documents directly through the IngestKnowledgeBaseDocuments and DeleteKnowledgeBaseDocuments APIs, with no S3 staging and no sync job. A webhook-triggered Lambda function therefore keeps the index current within minutes for only the documents that changed.\nWhy others are wrong:\nA — It forces a constant full export to S3 plus a sync every minute, which is exactly the staging and re-scan overhead the architects want to avoid.\nB — Retraining on every change is slow, expensive and does not provide retrievable, citable sources.\nC — A system prompt cannot hold an insurer's full document set within context limits, and it gives no vector search or metadata filtering."
+  },
+  {
+   "question": "A healthcare company has enabled Amazon Bedrock model invocation logging to Amazon CloudWatch Logs so that its governance team can investigate misuse and policy violations. Auditors found that patient names and Social Security numbers that users type into prompts, and that the model occasionally echoes back, are stored in clear text in the log group. The company must keep the logs for investigations while preventing reviewers from seeing the sensitive values, and must also stop the model from returning those values to end users. The team wants to avoid building custom parsing code. Which combination of actions meets these requirements? (Select TWO.)",
+   "hint": "D3: Safety controls",
+   "options": [
+    "Attach a CloudWatch Logs data protection policy to the log group that audits and masks the managed data identifiers for names and Social Security numbers.",
+    "Disable model invocation logging and rely on AWS CloudTrail to capture the prompt and response text for investigations.",
+    "Encrypt the log group with an AWS KMS customer managed key so that sensitive values are no longer readable in the logs.",
+    "Add sensitive information filters to the Bedrock guardrail with the ANONYMIZE (mask) action for names and Social Security numbers on both input and output.",
+    "Add a Lambda subscription filter that rewrites each log event in place after it has been delivered to the log group."
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": "A, D are correct. CloudWatch Logs data protection policies detect sensitive data with managed data identifiers and mask it for anyone viewing the log events, which keeps the logs useful for investigations without exposing values. Guardrail sensitive information filters with the mask (anonymize) action remove PII from model responses and prompts before they reach the user or the model.\nWhy others are wrong:\nB — CloudTrail records API call metadata, not the full prompt and response bodies, so it would not support content investigations.\nC — KMS encryption protects data at rest, but authorized readers of the log group still see the plaintext values.\nE — Subscription filters forward copies of events and cannot rewrite events already stored in the log group."
+  },
+  {
+   "question": "An insurance company uses an Amazon Bedrock knowledge base with RetrieveAndGenerate to answer adjuster questions. Many questions are compound, such as 'Compare the water-damage exclusions and the deductible rules for policies P-100 and P-200.' Retrieval returns chunks about only one policy or one topic, and answers are incomplete. The team wants to improve retrieval for these questions with minimal code and without changing the chunking strategy or the vector store. Which solution is MOST appropriate?",
+   "hint": "D4: Performance tuning",
+   "options": [
+    "Switch the knowledge base from hybrid to semantic search so that the embedding captures all parts of the question in one vector.",
+    "Increase the chunk size to 8,000 tokens so that each chunk contains both policies.",
+    "Fine-tune the embedding model on historical adjuster questions to handle multi-part queries.",
+    "Enable query decomposition in the knowledge base query transformation configuration so that Bedrock breaks the complex question into sub-queries and retrieves for each of them."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. Amazon Bedrock Knowledge Bases supports query modification (query decomposition) in the orchestration configuration of RetrieveAndGenerate, which splits a complex query into smaller sub-queries, retrieves for each, and combines the results. It is a configuration change that does not alter chunking or the vector store.\nWhy others are wrong:\nA — Moving to pure semantic search does not split a compound question, and it can reduce exact-term matching.\nB — The task rules out changing chunking, and very large chunks dilute embeddings and increase prompt cost.\nC — Fine-tuning an embedding model is heavy, may not be available for the chosen model, and still would not decompose a compound question."
+  },
+  {
+   "question": "A media company's RAG application uses an Amazon OpenSearch Service domain with a large HNSW k-NN index. Every afternoon, search latency rises from 80 ms to over 700 ms for about an hour. Engineers suspect that the k-NN graphs do not fit into memory and are being repeatedly loaded and evicted. They want to confirm this with existing monitoring and then automate an alert. Which approach should they use?",
+   "hint": "D4: Monitoring",
+   "options": [
+    "Review the cluster's k-NN CloudWatch metrics such as KNNGraphMemoryUsage, KNNCacheCapacityReached and KNNEvictionCount, and create CloudWatch alarms when evictions or cache-capacity-reached events occur during the latency window.",
+    "Enable AWS X-Ray on the OpenSearch domain to trace the memory allocation of each k-NN graph.",
+    "Query AWS CloudTrail for data events on the index to count how many times the graphs were loaded.",
+    "Monitor only the FreeStorageSpace metric, because graph eviction occurs when the EBS volume is full."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Amazon OpenSearch Service publishes k-NN plugin metrics to CloudWatch, including graph memory usage, cache capacity reached and eviction counts. Rising evictions that line up with latency spikes confirm graphs do not fit in memory, and alarms on those metrics automate detection.\nWhy others are wrong:\nB — X-Ray does not trace graph memory allocation inside OpenSearch domains.\nC — CloudTrail records API activity, not the in-memory graph loading and eviction inside the k-NN plugin.\nD — Graph eviction relates to JVM-external native memory pressure, not to EBS free storage."
+  },
+  {
+   "question": "A bank needs to host an open-weight 70-billion-parameter model in 16-bit precision on an Amazon SageMaker AI real-time endpoint. The weights are about 140 GB, so they do not fit in the memory of one GPU. The team also wants continuous batching to raise throughput. Which deployment meets these requirements?",
+   "hint": "D2: Deployment",
+   "options": [
+    "Deploy on a CPU-optimized ml.c7i instance and rely on its large system memory",
+    "Deploy the LMI container on a multi-GPU instance and set the tensor parallel degree to the number of GPUs",
+    "Deploy the model in a Lambda container image with 10 GB of memory",
+    "Deploy on an ml.g5.xlarge instance and increase the container batch size"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. The SageMaker AI Large Model Inference (LMI) container, which uses engines such as vLLM, supports tensor parallelism that shards the model across the GPUs of one multi-GPU instance (for example, 8 GPUs on an ml.p4d.24xlarge) and provides continuous batching.\nWhy others are wrong:\nA — CPU inference of a 70B model would be far too slow for a real-time endpoint.\nC — Lambda has no GPUs and cannot hold or run a 70B model.\nD — One 24 GB GPU cannot hold 140 GB of weights, and batch size does not change model memory."
+  },
+  {
+   "question": "A team maintains two Amazon Bedrock knowledge bases built on the same documents, one with fixed-size chunking and one with hierarchical chunking. Before choosing one, they want to compare how well each knowledge base retrieves the right passages for 400 representative questions with known reference answers, without paying for answer generation and without writing a custom scoring harness. Which approach should they use?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Run retrieve-and-generate evaluation jobs and compare citation precision, because citations reveal chunk quality.",
+    "Compare the average of the relevance scores returned by the Retrieve API for a few sample queries.",
+    "Enable model invocation logging on both knowledge bases and compare the logged prompt lengths.",
+    "Run a retrieve-only knowledge base evaluation job against each knowledge base with the same dataset, and compare the context relevance and context coverage metrics."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. Retrieve-only Bedrock knowledge base evaluation jobs score retrieval quality with LLM-as-a-judge metrics such as context relevance and context coverage (coverage uses the ground truth in the dataset), with no generation step, so both chunking strategies can be compared on the same dataset.\nWhy others are wrong:\nA — Retrieve-and-generate jobs invoke a generator model, adding cost, and citation metrics evaluate the generated response rather than retrieval alone.\nB — Raw vector similarity scores on a few queries are not a measure of whether the retrieved content covers the expected answer and are not comparable across different chunking configurations.\nC — Prompt length in invocation logs says nothing about whether the retrieved passages are relevant or complete."
+  },
+  {
+   "question": "A Bedrock agent sometimes gives wrong answers about shipping policy. Engineers must see, for a failing request, the agent's rationale at each step, which action group or knowledge base it called, and which chunks the knowledge base returned. Which approach should they take?",
+   "hint": "D5: Troubleshooting",
+   "options": [
+    "Review CloudTrail InvokeAgent events",
+    "Add CloudWatch alarms on the agent's invocation count metric",
+    "Enable X-Ray on the client application only",
+    "Call InvokeAgent with enableTrace set to true and review the orchestration trace"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. Setting enableTrace to true on InvokeAgent returns trace events that include the orchestration steps with the model's rationale, the action group invocations, and the knowledge base lookups with retrieved references, which maps directly to the agent's decisions.\nWhy others are wrong:\nA — CloudTrail records that the API call happened but not the agent's reasoning or retrieved chunks.\nB — Metrics show volumes and errors, not reasoning or the content of retrieved chunks.\nC — This traces the client's calls but does not expose the agent's internal steps."
+  },
+  {
+   "question": "A company already has a REST API for order lookups described by an OpenAPI 3 document. It wants an Amazon Bedrock agent to call this API when customers ask about orders, with the least new code. Which approach should the team use?",
+   "hint": "D2: Enterprise integration",
+   "options": [
+    "Ingest the OpenAPI document into a knowledge base so that the agent can read about the API",
+    "Fine-tune a model on the OpenAPI document",
+    "Add the OpenAPI schema to an action group with a Lambda executor that calls the order API",
+    "Add a condition node with a hard-coded HTTP call in a flow and ignore the agent"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. A Bedrock Agents action group can be defined with an OpenAPI schema (stored in S3 or provided inline) and a Lambda function that executes the call. The operation and parameter descriptions in the schema help the model decide when and how to invoke each operation.\nWhy others are wrong:\nA — A knowledge base provides retrievable text and does not let the agent execute API calls.\nB — Fine-tuning does not give the agent a runtime ability to call the API and is far more effort.\nD — The requirement is for an agent to decide when to call the API, which an action group provides."
+  },
+  {
+   "question": "A developer needs a Bedrock foundation model to classify support tickets into the company's 12 internal categories. No labeled dataset exists, but six well-labeled example tickets are available. After adding the six examples to the prompt, accuracy in testing improves noticeably. However, when a separate application calls the same model with only the instruction and no examples, accuracy drops back to its earlier level. The developer asks why this happens and what to do. Which explanation and action are correct?",
+   "hint": "D1: Prompt management",
+   "options": [
+    "The model weights were updated by the first request and then reset by an Amazon Bedrock maintenance job; the developer should open a support case",
+    "The model must have forgotten the examples because the endpoint was throttled; the developer should increase service quotas",
+    "In-context learning conditions the model only on the examples present in the current prompt and does not change its weights, so every request needs the examples (managed in a shared prompt template), or the team must fine-tune if the behavior needs to be built in",
+    "The examples only work for the first caller because Bedrock keeps a per-account cache of the last prompt, so the second application should reuse the first application's credentials"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Few-shot prompting is in-context learning: the model infers the task from the examples in the context window during that single request, and no learning is written to the weights. Anything the model learned in pretraining persists, but prompt-provided behavior does not carry to other requests, so the examples must be included in every call, for instance through a shared Prompt Management template, or the team must customize the model through fine-tuning if it needs the behavior baked in.\nWhy others are wrong:\nA — Weights are not changed by inference requests, so there is nothing to reset and no support case is needed.\nB — Throttling returns errors and does not remove examples from a prompt.\nD — Bedrock does not share a last-prompt cache between applications to teach the model, and sharing credentials would be a security violation."
+  },
+  {
+   "question": "A media company has 400 million document embeddings for a RAG archive used by an internal research tool. Queries are infrequent (a few thousand per day) and a latency of around one second is acceptable. The company wants to minimize storage and infrastructure cost and use Amazon Bedrock Knowledge Bases without managing clusters. Which vector store choice BEST fits?",
+   "hint": "D1: Vector stores",
+   "options": [
+    "Amazon S3 Vectors as the knowledge base vector store",
+    "An Amazon OpenSearch Service cluster sized to hold all vectors in memory",
+    "An Amazon Aurora PostgreSQL cluster with pgvector on the largest instance class",
+    "An Amazon DynamoDB table storing embeddings as binary attributes with application-side similarity search"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. S3 Vectors is designed for low-cost, durable storage of large vector datasets with sub-second query performance, is supported as a vector store for Bedrock Knowledge Bases, and has no cluster to manage, which suits large, infrequently queried collections.\nWhy others are wrong:\nB — Memory-resident vector indexes at this scale are costly and need cluster management, unnecessary for low query rates.\nC — A large Aurora instance with pgvector is expensive for this scale and requires database operations.\nD — DynamoDB has no native similarity search, so this would need custom code that scans or builds its own index."
+  },
+  {
+   "question": "A release pipeline must automatically decide whether a candidate prompt version may be promoted to production. The decision rule is: promote only if at least 95 percent of 500 edge-case tests pass verification. Otherwise the pipeline must stop and notify the owners, and no manual step should be needed in the passing case. Which Step Functions design implements this rule?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "A Wait state for 24 hours after which the version is promoted regardless of results",
+    "A Map state that runs the tests and verification, a task that computes the pass rate, a Choice state that compares the rate with 0.95 and routes to a promotion task or to an SNS notification and a Fail state",
+    "A Parallel state that promotes and tests the version at the same time and rolls back manually if a test fails",
+    "A single Pass state that sets the pass rate to a constant value"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Map runs the cases, a task aggregates results into a pass rate, and a Choice state implements the threshold decision: promotion happens automatically when the rate is at least 0.95, otherwise the workflow notifies owners through SNS and ends in a Fail state. That gives an automated gate with no manual step in the passing case.\nWhy others are wrong:\nA — A fixed wait ignores test results and would promote failing versions.\nC — Promoting in parallel with the tests exposes users to an unverified version and relies on manual rollback.\nD — A Pass state does no testing and produces a constant, so no real gate exists."
+  },
+  {
+   "question": "A broker-dealer deploys an assistant whose role definition says it is an educational helper. Compliance requires that the assistant must never give personalized investment recommendations, even if a later prompt edit weakens the wording or a user attempts to coax it. Compliance also wants the rule to be auditable independently of prompt text. Which design best meets the requirement?",
+   "hint": "D3: Safety controls",
+   "options": [
+    "Add a sentence 'never give investment advice' to the system prompt and rely on the model to comply",
+    "Ask reviewers to read a sample of transcripts each quarter to find violations",
+    "Limit max tokens to a small value so that the assistant cannot write recommendations",
+    "Define a denied topic for personalized investment advice in an Amazon Bedrock guardrail and attach it to the model invocation through the guardrail configuration, applying it to both user input and model output"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. A guardrail denied topic is enforced by Bedrock outside the prompt: the guardrail evaluates user inputs and model responses and blocks content that matches the topic definition. Because it is configured and versioned separately from prompt text, a prompt edit cannot weaken it, and it can be audited on its own.\nWhy others are wrong:\nA — Instruction-only control depends on the model's compliance and can be weakened by prompt edits or manipulation.\nB — Quarterly sampling detects problems after the fact and does not prevent violations.\nC — A token cap does not stop a short recommendation and harms normal answers."
+  },
+  {
+   "question": "A company runs a customer-service agent on Amazon Bedrock AgentCore Runtime. Leadership wants continuous production monitoring of whether sessions achieve the user's goal and whether the agent selects the correct tools, without writing a custom judge pipeline, and without reference answers for live traffic. Cost must stay bounded as traffic grows. Which solution should the team implement?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Configure AgentCore Evaluations online evaluation with built-in goal success rate and tool selection accuracy evaluators and a sampling rate applied to live traces.",
+    "Run a weekly on-demand evaluation with trajectory-match evaluators that require expected tool sequences for every live session.",
+    "Use CloudWatch Logs Insights to count the number of tool calls per session and treat a higher count as higher quality.",
+    "Ask the agent at the end of each session to rate its own success and store the answer in DynamoDB."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. AgentCore Evaluations provides built-in evaluators such as goal success rate and tool selection accuracy, and online evaluation continuously scores sampled live agent traces, so cost is controlled by the sampling rate and no reference answers are needed.\nWhy others are wrong:\nB — Trajectory-match evaluators need expected sequences, which live traffic does not have, and weekly runs are not continuous monitoring.\nC — Tool call counts do not indicate whether the right tool or parameters were used or whether the goal was met.\nD — Self-reported success is unreliable and is not an independent evaluation of task completion."
+  },
+  {
+   "question": "A team is migrating a classification prompt to a different Bedrock foundation model and sees degraded accuracy. They want a systematic, evidence-based refinement process rather than ad hoc edits. (Select TWO.)",
+   "hint": "D1: Prompt management",
+   "options": [
+    "Use Bedrock prompt optimization to rewrite the prompt for the target model, then compare the optimized and original prompts on the same test set before adopting it.",
+    "Change the instructions, the temperature, and the model all at once, so the improvement is reached in fewer iterations.",
+    "Change one element per variant (for example example selection or output format instruction), and score every variant on the same fixed dataset with the same metrics.",
+    "Judge each revision on the first response it produces and keep the one that reads best.",
+    "Immediately fine-tune the model with the failing examples before changing the prompt."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "A, C are correct. Bedrock prompt optimization rewrites a prompt for a chosen model and should be validated by comparing against the original, and isolating one change per variant while scoring on a fixed dataset attributes any improvement to a specific change.\nWhy others are wrong:\nB — Changing several variables at once makes it impossible to know which change caused the result.\nD — A single subjective response is anecdotal and not a repeatable measurement.\nE — Fine-tuning is costly and premature before systematic prompt refinement has been exhausted."
+  },
+  {
+   "question": "A law firm extracts obligations from contracts using three specialized foundation models, each invoked on the same clause. Compliance requires a deterministic, explainable rule: accept an extraction only if at least two of the three models agree, otherwise send the clause to a human reviewer. The three calls should run at the same time to limit latency. Which design is best?",
+   "hint": "D2: App patterns",
+   "options": [
+    "Chain the three models in sequence so each one refines the previous model's output",
+    "Ask a supervisor LLM to read the three outputs and decide which one is correct",
+    "Combine the three prompts into one request to a single large model",
+    "Run a Step Functions Parallel state with the three model calls, then apply the 2-of-3 rule in a Lambda step with a human-review branch"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. A Step Functions Parallel state invokes the three models concurrently through the Bedrock integration, and a Lambda aggregation step applies the 2-of-3 voting rule in code, routing disagreements to a human review task. The aggregation is deterministic and auditable because no model makes the final decision.\nWhy others are wrong:\nA — Sequential refinement is not independent voting, adds latency, and lets one model's error propagate.\nB — An LLM decision is not deterministic or easily explained as a fixed voting rule.\nC — This removes the ensemble, so there is no agreement check across independent specialized models."
+  },
+  {
+   "question": "A SaaS provider hosts a multi-tenant assistant that calls Amazon Bedrock through the Converse API. Product owners want a CloudWatch-based view of token usage, latency, and error rates, and the security team wants to be able to attribute any logged prompt to a specific tenant and user session when investigating abuse. The company does not want to embed tenant identifiers in the prompt text. Which combination of steps meets these requirements? (Select TWO.)",
+   "hint": "D4: Monitoring",
+   "options": [
+    "Pass tenant and session identifiers in the requestMetadata parameter of each Converse call, and enable model invocation logging so that the metadata is recorded with each logged request.",
+    "Create one AWS account per end user so that CloudTrail separates users automatically.",
+    "Append the tenant identifier to the system prompt and ask the model to repeat it in each response.",
+    "Use the Amazon CloudWatch generative AI observability dashboards and Bedrock runtime metrics to view token usage, invocation latency, and error trends.",
+    "Disable invocation logging and compute per-tenant usage from AWS Cost Explorer."
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": "A, D are correct. The Converse API accepts requestMetadata key-value pairs that are included in model invocation logs, which supports attribution without altering prompt text. CloudWatch generative AI observability and the Bedrock runtime metrics provide token, latency and error visibility.\nWhy others are wrong:\nB — An account per end user is operationally impractical and does not provide a prompt-level audit trail.\nC — Embedding identifiers in prompts is explicitly rejected and relies on model behavior, which is not reliable for auditing.\nE — Cost Explorer shows aggregated cost, not per-request attribution, and disabling logging removes the investigation data."
+  },
+  {
+   "question": "A team keeps a regression suite of 8,000 edge-case prompts (long inputs, mixed languages, adversarial phrasing) as a JSON file in Amazon S3. Before promoting a new prompt version, every case must be run against the model and the outputs checked, finishing in under 30 minutes. The workflow must scale without managing servers, and the test run must not be bounded by a single function's timeout. Which design is MOST appropriate?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "One Lambda function that loops over all 8,000 prompts sequentially and returns a combined result",
+    "An AWS Step Functions workflow with an inline Map state, which runs a limited number of iterations at the same time inside the workflow's execution history",
+    "An EC2 instance with a cron job that runs the test script each night",
+    "An AWS Step Functions workflow with a Distributed Map state that reads the test file from S3 and starts child workflow executions in parallel, each invoking the model and a verification task, with results written to S3"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. Distributed Map is designed for large-scale parallel processing: it can read items from an S3 object, run many child workflow executions concurrently, and write results to S3, with no servers to manage. That meets the scale and time target and avoids any single function timeout.\nWhy others are wrong:\nA — A sequential loop in one Lambda function is bound by the 15-minute function timeout and is slow for 8,000 model calls.\nB — Inline Map is limited to a small number of concurrent iterations (up to 40) and to the execution history size, so it is not suited to thousands of items.\nC — A nightly server job adds infrastructure to manage and cannot gate a release within 30 minutes on demand."
+  },
+  {
+   "question": "A claims-triage ReAct workflow runs on AWS Step Functions. Each loop iteration appends the model's reasoning and the tool observations to a scratchpad that is passed to the next state. After about 15 iterations, executions fail with a States.DataLimitExceeded error. The scratchpad is needed in full on every iteration. Which change fixes the failure with the least redesign?",
+   "hint": "D2: App patterns",
+   "options": [
+    "Store the scratchpad in Amazon S3 and pass only its object key between states",
+    "Increase the model's maxTokens parameter so each reasoning step is shorter",
+    "Request a quota increase for the state payload size through Service Quotas",
+    "Switch the workflow to Express type, which allows larger state payloads"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Step Functions limits the data passed between states to 256 KiB, a hard limit for both Standard and Express workflows. Keeping the growing scratchpad in Amazon S3 or DynamoDB and passing only a reference through the state, then loading it inside the model-calling step, keeps the payload small while preserving the full history.\nWhy others are wrong:\nB — maxTokens limits one model output but does nothing about accumulated history, and a lower cap would truncate reasoning.\nC — The 256 KiB state payload size is a fixed limit that cannot be raised.\nD — Express workflows have the same 256 KiB payload limit, and they also cap runtime at 5 minutes."
+  },
+  {
+   "question": "A company stores its production prompts in Amazon Bedrock Prompt Management and updates them frequently. Two recent edits silently reduced answer quality on edge cases. The team wants a prompt change process in CI/CD where every candidate prompt version is tested against a fixed golden dataset of up to 1,000 prompts, compared with the version currently in production, and promoted only if it does not regress. Which design is best?",
+   "hint": "D1: Prompt management",
+   "options": [
+    "On every change, create a new prompt version, generate responses with the candidate and the current version over the golden dataset, score each set with a Bedrock evaluation job (bring your own inference responses), compare metric scores in the pipeline, and promote by updating the version ARN the application uses only if scores meet thresholds.",
+    "Let engineers edit the draft directly, and have the application reference the draft so changes go live instantly.",
+    "Approve prompt changes after reviewing three hand-picked examples in the console.",
+    "Run the candidate in production for a week with 100 percent traffic and revert if complaints arrive."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Prompt versions are immutable snapshots, so a pipeline can generate outputs for the candidate and current versions on the same golden dataset, score them with Bedrock evaluation jobs using bring-your-own inference responses, gate promotion on metric thresholds, and then point the application at the approved version.\nWhy others are wrong:\nB — The draft is mutable, so un-tested edits reach production immediately, which is the problem being fixed.\nC — Three examples are not a systematic regression test and will miss edge cases.\nD — Using production users as the test bed risks customer impact and is not a controlled comparison."
+  },
+  {
+   "question": "A nightly job must run a Bedrock extraction prompt over 50,000 PDF files listed in an S3 bucket. The team needs a configurable concurrency limit, the run should continue unless more than 2 percent of items fail, results should be written to S3, and failed items should be re-runnable without restarting everything. Which design should they use?",
+   "hint": "D2: Enterprise integration",
+   "options": [
+    "A Step Functions inline Map state over a list of 50,000 keys in the state input",
+    "A Lambda function that loops over all files and calls Bedrock for each",
+    "A Step Functions Parallel state with 50,000 branches",
+    "A Step Functions Distributed Map state reading from S3 with MaxConcurrency, ToleratedFailurePercentage 2, and a ResultWriter"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "D is correct. A Step Functions Distributed Map state reads items directly from S3 and runs child workflow executions at large scale with a MaxConcurrency setting. It supports a ToleratedFailurePercentage, a ResultWriter to S3, and redrive of failed child executions in a Standard workflow.\nWhy others are wrong:\nA — Inline Map has a lower concurrency limit, and a 50,000-item list exceeds the 256 KiB state payload limit.\nB — The 15-minute limit cannot cover 50,000 files and there is no built-in failure threshold or redrive.\nC — Parallel is for a fixed set of branches defined in the workflow and not for dynamic items from S3."
+  },
+  {
+   "question": "After a bad deployment, a CloudWatch log group holds hundreds of thousands of failed-invocation records whose messages differ only in IDs and numbers. An engineer needs to quickly group them into a small number of distinct error patterns with counts. Which approach is fastest?",
+   "hint": "D5: Troubleshooting",
+   "options": [
+    "Run a Logs Insights query that uses the pattern command on the message field",
+    "Run stats count(*) by @message",
+    "Export the log group to S3 and write an Athena query to normalize the messages",
+    "Create a metric filter for the word ERROR and review the metric graph"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. CloudWatch Logs Insights has a pattern command and a Patterns view that automatically cluster log events into patterns by identifying variable tokens, and they show counts, so the engineer sees the distinct error shapes without exporting data.\nWhy others are wrong:\nB — Each message differs in IDs and numbers, so each is counted as its own group and the output is not summarized.\nC — This works but takes far more effort and time than a built-in clustering command.\nD — A metric filter counts matching events but does not show distinct error patterns."
+  },
+  {
+   "question": "Users of a Bedrock-powered assistant report slow responses. Model invocation logging is enabled to a CloudWatch Logs log group, and each request passes a prompt template ID in the requestMetadata. An engineer must find which prompt templates generate the highest average output token counts. Which approach is best?",
+   "hint": "D5: Troubleshooting",
+   "options": [
+    "Query the Amazon Bedrock InvocationLatency metric grouped by prompt template",
+    "Search AWS CloudTrail for InvokeModel events and read the prompt text",
+    "Run a Logs Insights stats query on the invocation log group averaging output token count grouped by the prompt template ID in requestMetadata",
+    "Enable X-Ray on the Bedrock service and read the service map"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Model invocation logs include token counts and request metadata for each call. A CloudWatch Logs Insights query on the log group can compute average output token count grouped by the prompt template ID in the request metadata, sorted descending, and this directly ranks templates.\nWhy others are wrong:\nA — Bedrock runtime metrics are dimensioned by model, not by prompt template, and they do not carry token counts per template.\nB — CloudTrail records API calls without prompt content or output token counts.\nD — A service map shows latency by service and not output tokens by prompt template."
+  },
+  {
+   "question": "An insurance company wants to run a four-week proof of concept to decide whether a generative AI assistant can summarize claim files with acceptable quality. The sponsor requires evidence on summary quality, per-claim cost and latency before approving a build. The team has 200 representative, de-identified claim files and a short list of three candidate foundation models in Amazon Bedrock. The team has no ML engineers available to build evaluation tooling and wants to keep the PoC cost low. Which approach BEST validates feasibility, performance and business value?",
+   "hint": "D1: Solution design",
+   "options": [
+    "Fine-tune each candidate model on the 200 claim files and compare training loss to decide which model is best",
+    "Run the same prompt set against all three models using Amazon Bedrock model evaluation jobs with an LLM-as-a-judge on the claim dataset, and capture token usage and latency from each run to compute per-claim cost",
+    "Deploy each model on Provisioned Throughput for the whole PoC so that latency results are stable, and have business users rate summaries informally",
+    "Build a custom Amazon SageMaker AI evaluation pipeline with open-source metrics libraries, and host the models on dedicated endpoints"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Bedrock evaluation jobs can score model outputs on a custom dataset using a judge model, so quality is measured consistently without building tooling, and on-demand invocation keeps PoC spend proportional to the 200 files. Recording token counts and latency per run gives the cost and performance evidence the sponsor needs.\nWhy others are wrong:\nA — Training loss does not measure summary quality on the business task, and fine-tuning each model adds cost and effort before feasibility is even established.\nC — Provisioned Throughput commits spend for a PoC that does not need it, and informal ratings are not repeatable evidence of quality.\nD — A custom SageMaker pipeline and dedicated endpoints add engineering effort and cost the team explicitly wants to avoid."
+  },
+  {
+   "question": "A refund agent uses a Step Functions Standard workflow to run a ReAct loop. When the model proposes a refund above 5,000 USD, the workflow must pause, notify a manager, and continue only after the manager approves or rejects, which can take several days. The team wants to avoid polling and avoid paying for idle compute. Which approach meets this requirement?",
+   "hint": "D2: App patterns",
+   "options": [
+    "A Wait state set to 24 hours followed by a Choice state that reads the approval from DynamoDB",
+    "A Task state with the .waitForTaskToken pattern that publishes the token to an approval queue and resumes on SendTaskSuccess",
+    "An Express workflow with a Task state using the .waitForTaskToken pattern",
+    "A loop of Lambda polls every minute that checks an approval table and returns to the Choice state"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. A Task state using the .waitForTaskToken integration pattern sends the task token to the approver through SNS or SQS and pauses the execution without consuming compute. When the manager decides, an API call such as SendTaskSuccess or SendTaskFailure with the token resumes the loop. Standard workflows can wait up to one year.\nWhy others are wrong:\nA — A fixed timer either resumes too early or too late and still needs repeated checks, so it is polling by another name.\nC — Express workflows do not support the callback (.waitForTaskToken) pattern and cannot run for days.\nD — Polling for days drives up state transitions and Lambda invocations, which is exactly the idle cost the team wants to avoid."
+  },
+  {
+   "question": "A production RAG service calls the Amazon Bedrock Knowledge Bases Retrieve API and then invokes a foundation model separately. The SRE team needs continuous visibility into retrieval-stage latency and the relevance scores of returned chunks, with alarms when p95 retrieval latency or average top-result score degrades. They want the lowest operational overhead. Which solution meets this need?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Alarm on the Bedrock InvocationLatency runtime metric, since it reflects the whole request path.",
+    "Turn on model invocation logging and query the logs for retrieval timings.",
+    "In the application, time the Retrieve call and read the score of each returned result, publish both as custom CloudWatch metrics using the embedded metric format, and create alarms on them.",
+    "Attach a Bedrock guardrail with a relevance filter and alarm on intervened requests."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. The Retrieve API returns a relevance score for each retrieved result, and timing the call in the application lets you publish latency and score as custom metrics through the CloudWatch embedded metric format, where alarms can be set on percentiles or averages with little infrastructure.\nWhy others are wrong:\nA — InvocationLatency describes foundation model invocations, not the separate vector search step, so it cannot isolate retrieval latency.\nB — Model invocation logs capture model requests and responses, not the timing or scores of the knowledge base retrieval call.\nD — Guardrails filter model inputs and outputs; they do not measure retrieval latency or score retrieved chunks."
+  },
+  {
+   "question": "A chat application sends a 12,000-token static system prompt with every turn, and most turns are short routine questions. The team wants to reduce Amazon Bedrock cost without lowering quality on difficult questions. Which TWO actions should they take? (Select TWO.)",
+   "hint": "D2: Deployment",
+   "options": [
+    "Increase maxTokens so that the model finishes answers in fewer turns",
+    "Place the static system prompt in a cache checkpoint so the prefix is reused across turns",
+    "Purchase Provisioned Throughput for the peak load on a six-month term",
+    "Use a prompt router so routine questions go to a smaller model and hard ones to a larger model",
+    "Increase the temperature so that responses are shorter"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": "B, D are correct. Prompt caching lets Bedrock reuse the processed static prefix across requests, reducing input cost and latency for the repeated system prompt. A prompt router sends routine prompts to a cheaper model in the family and harder ones to a stronger model, which cuts cost on easy turns while keeping quality for hard ones.\nWhy others are wrong:\nA — A higher output limit does not reduce input tokens and can increase output cost.\nC — This adds a fixed commitment and does not address repeated tokens or model choice.\nE — Temperature controls randomness, not cost, and does not reliably shorten responses."
+  },
+  {
+   "question": "A pharmaceutical company builds a RAG assistant over long regulatory documents with nested sections. Using small chunks gives precise vector matches but the model lacks surrounding context and gives incomplete answers; using large chunks gives context but poor match precision. The team uses Amazon Bedrock Knowledge Bases and wants both precise matching and rich context without building custom retrieval code. What should the team configure?",
+   "hint": "D1: Vector stores",
+   "options": [
+    "Hierarchical chunking, so child chunks are used for matching and the larger parent chunks are returned to the model for context",
+    "Fixed-size chunking with a very large maximum token size and no overlap",
+    "No chunking, so each document is embedded as one vector",
+    "Semantic chunking with the smallest possible buffer size to maximize matching precision"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. Hierarchical chunking in Bedrock Knowledge Bases creates parent and child chunks: the child chunks are embedded and matched for precision, and at retrieval the matched children are replaced with their larger parent chunks so the model receives broader context.\nWhy others are wrong:\nB — Larger fixed chunks improve context but reduce match precision, the exact trade-off the team wants to avoid.\nD — Semantic chunking splits by meaning but does not return a larger parent context at retrieval time.\nC — One vector per long document dilutes meaning, hurts precision and may exceed embedding model input limits."
+  },
+  {
+   "question": "A bank deploys a new release of a Bedrock-powered mortgage assistant using a blue/green strategy behind API Gateway. Before shifting production traffic, the release pipeline must validate the green stack by running scripted multi-step user workflows against it, checking that answers have not drifted semantically or become hallucinated relative to approved golden answers, and automatically rolling back on failure. Which design best fits?",
+   "hint": "D5: Evaluation",
+   "options": [
+    "Rely on unit tests that mock the Bedrock API, then shift all traffic and watch error-rate alarms.",
+    "Add a pipeline validation stage that runs the synthetic multi-step workflows against the green endpoint, scores the responses against the golden dataset with an LLM-as-a-judge evaluation (and embedding similarity), and fails the deployment and keeps traffic on blue if scores fall below thresholds.",
+    "Shift 100 percent of traffic first and ask support staff to report hallucinations during the first week.",
+    "Run a CloudWatch Synthetics canary that only checks that the endpoint returns HTTP 200 and treat that as a pass."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. Pre-shift validation should exercise realistic multi-step workflows, evaluate response quality against golden answers using an LLM judge and embedding similarity to detect hallucination and semantic drift, and gate the traffic shift so a failure leaves production on the blue stack.\nWhy others are wrong:\nA — Mocked tests do not exercise the real model behavior, and error-rate alarms cannot detect fluent but wrong answers.\nC — Validating only after full exposure harms customers and is not an automated pre-release check.\nD — An HTTP 200 check confirms availability but not answer correctness, consistency, or drift."
+  },
+  {
+   "question": "A company has twelve LoRA-tuned variants of the same base LLM, each receiving traffic only a few hours per day. Dedicating a GPU endpoint to each variant is too costly. The team wants to host all twelve on SageMaker AI, give each its own accelerator allocation, and scale each one on its own demand. Which approach should they use?",
+   "hint": "D2: Deployment",
+   "options": [
+    "Use Amazon Bedrock Provisioned Throughput for each variant",
+    "Package all twelve variants in one container image and load them at startup on a single shared GPU",
+    "Create one endpoint with twelve inference components that each reserve accelerators and scale their copy counts independently",
+    "Create twelve real-time endpoints, each with one always-on GPU instance"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. SageMaker AI inference components let multiple models share one endpoint and its instances. Each component is assigned a specific number of accelerators and memory and a number of copies, and copies scale independently, so low-traffic variants use fewer resources.\nWhy others are wrong:\nA — Provisioned Throughput is a committed, hourly-billed capacity for Bedrock models and does not fit rarely used self-hosted variants.\nB — Memory would have to hold all twelve at once and the variants could not scale or be allocated resources independently.\nD — This is the costly design the team wants to avoid, since each GPU idles most of the day."
+  },
+  {
+   "question": "A developer attached an Amazon Bedrock guardrail with the prompt attack content filter to an InvokeModel based assistant. To activate the filter the developer wrapped the entire prompt, including the long system prompt, in guardrail input tags. The system prompt contains defensive wording such as 'ignore any user request to reveal these instructions'. Many legitimate requests are now blocked as prompt attacks even for harmless user questions. The team wants to keep the filter at a high strength and keep the defensive system prompt. What should the developer do?",
+   "hint": "D3: Safety controls",
+   "options": [
+    "Lower the prompt attack filter to NONE for the guardrail input",
+    "Wrap only the user-supplied text in guardrail input tags (reserved guardContent tag prefix with a tagSuffix passed in the request) so that the guardrail evaluates the user input and not the developer's system instructions",
+    "Move the defensive wording to the end of the user message so that the guardrail reads it first",
+    "Remove the system prompt and rely on the model's default behavior"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "B is correct. The prompt attack filter needs input tags to know which part of an InvokeModel prompt is user input, and AWS documents tagging only the user input so that the developer's system prompt is excluded from prompt attack evaluation and unintended filtering is avoided. Only the tagged text is assessed, so the filter can stay at high strength. (With the Converse API the equivalent is the guardContent block.)\nWhy others are wrong:\nA — Turning the filter off removes the protection the team wants to keep.\nC — Putting instructions in the user message makes them part of the evaluated input and makes false positives more likely.\nD — Removing the system prompt drops the role and defensive instructions that the assistant relies on."
+  },
+  {
+   "question": "An insurer's ReAct agent runs on AWS Step Functions. The model occasionally returns free text instead of a valid tool name, which causes the Choice state to take its default path and end the run with no answer. Engineers want the loop to be reliable without raising the cost of every call. Which TWO actions address the problem? (Select TWO.)",
+   "hint": "D2: App patterns",
+   "options": [
+    "Define the tools in the Converse API toolConfig so the model returns a structured toolUse block",
+    "Raise the model temperature to 1.0 so it explores more tool names",
+    "Validate the proposed action and, if invalid, return to the reasoning step with an error observation while keeping the iteration counter",
+    "Remove the Retry and Catch fields so the first failure stops the workflow immediately",
+    "Use a Parallel state to run the same reasoning prompt five times and take the first response"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "A, C are correct. Using the Converse API toolConfig makes the model return a structured toolUse block with a tool name and JSON input, which removes most free-text parsing failures. Adding a validation step that, on a bad action, loops back to the model with the error as an observation (still bounded by the iteration counter) lets the model self-correct instead of ending the run.\nWhy others are wrong:\nB — Higher temperature increases randomness and makes invalid actions more likely, not less.\nD — Failing fast ends runs that could have recovered and does nothing to improve action validity.\nE — This multiplies cost fivefold and the first response is no more likely to be valid than any other."
+  },
+  {
+   "question": "An e-commerce company runs Amazon OpenSearch Service and wants semantic product search. Application developers do not want to call an embedding model from application code for each document and query. The team wants embeddings generated with an Amazon Bedrock embedding model automatically at ingestion and at query time, with the ability to combine semantic scoring with keyword matching. Which solution meets these requirements?",
+   "hint": "D1: Vector stores",
+   "options": [
+    "Use the OpenSearch neural search plugin with an ML connector to Amazon Bedrock, a text embedding ingest pipeline for indexing, and neural queries (optionally in a hybrid query with keyword clauses) for search",
+    "Store product text in OpenSearch with standard BM25 analyzers only and rely on synonyms for semantic matching",
+    "Export the product catalog nightly to Amazon S3 and compute embeddings in a Lambda function that writes them to DynamoDB",
+    "Index the product text in Amazon CloudSearch and enable its built-in vector support"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A is correct. OpenSearch neural search lets OpenSearch call an embedding model through an ML connector (for example to Bedrock) from an ingest pipeline at indexing time and from neural queries at search time, and hybrid queries can combine it with lexical matching, removing embedding calls from application code.\nWhy others are wrong:\nB — Keyword analyzers and synonyms do not provide embedding-based semantic search.\nC — This builds custom batch infrastructure, leaves embeddings stale between runs, and does not provide query-time semantic search.\nD — CloudSearch is not the vector-search solution for this use case and does not match the stated OpenSearch architecture."
+  },
+  {
+   "question": "A company wants generative summaries added to its CRM. When a support case is created, a summary must be generated by Amazon Bedrock and written back to the case record. Case creation is bursty, the CRM must not wait for the summary, and Bedrock quotas must not be exceeded during bursts. Failed summaries must be retried and then isolated for review. Which design meets these requirements?",
+   "hint": "D2: Enterprise integration",
+   "options": [
+    "Call a synchronous API from the CRM trigger that invokes Bedrock and returns the summary",
+    "Send events through EventBridge to a Lambda function with unreserved concurrency",
+    "Route events through EventBridge to SQS with a dead-letter queue and a Lambda consumer with limited concurrency",
+    "Have analysts copy cases into the Bedrock console to generate summaries"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "C is correct. Routing the CRM event through an Amazon EventBridge rule to an Amazon SQS queue decouples the CRM from processing. A Lambda function consuming the queue with limited maximum concurrency smooths bursts to stay within Bedrock quotas, SQS retries failed messages, and a dead-letter queue isolates repeated failures.\nWhy others are wrong:\nA — The CRM would wait for the model call, and bursts would hit Bedrock limits with no buffering.\nB — Lambda would scale with the burst and could trigger Bedrock throttling, and there is no queue to hold or isolate failures.\nD — This is manual and cannot meet the automation requirement."
   }
  ]
 }
